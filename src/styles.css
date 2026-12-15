@@ -1,0 +1,97 @@
+/* Mobile-first: designed for 360 px wide screens, widened on larger ones. */
+:root {
+  --ink: #1d2433;
+  --muted: #5a6275;
+  --line: #d9dde6;
+  --bg: #f7f8fb;
+  --card: #ffffff;
+  --accent: #0b5cad;
+  --accent-ink: #ffffff;
+  --error: #b3261e;
+  --warn-bg: #fff4dc;
+  --ok: #1e6b3a;
+  font-size: 16px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, input:focus-visible, h1:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+h1:focus { outline: none; }
+
+.site-header {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px;
+  padding: 12px 16px; background: var(--card); border-bottom: 1px solid var(--line);
+}
+.brand { font-weight: 700; font-size: 1.25rem; text-decoration: none; color: var(--ink); }
+.tagline { color: var(--muted); font-size: 0.875rem; }
+
+main { max-width: 640px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; line-height: 1.25; margin: 8px 0 12px; }
+h2 { font-size: 1.05rem; margin: 0 0 4px; }
+.lead { font-size: 1.1rem; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+
+.button {
+  display: inline-block; min-height: 44px; padding: 10px 20px; border: 0; border-radius: 8px;
+  background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600;
+  text-decoration: none; cursor: pointer;
+}
+
+/* Profile form */
+.field { border: 1px solid var(--line); border-radius: 8px; background: var(--card); padding: 12px 14px; margin: 0 0 12px; }
+.field legend, .field .legend { font-weight: 600; padding: 0 4px; display: block; margin-bottom: 6px; }
+.choice { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.choice input { width: 20px; height: 20px; }
+input[type="date"] { font: inherit; padding: 8px; min-height: 44px; border: 1px solid var(--line); border-radius: 6px; width: 100%; max-width: 260px; }
+.has-error { border-color: var(--error); }
+.error { color: var(--error); font-size: 0.9rem; margin: 6px 0 0; }
+.error-summary { color: var(--error); font-weight: 600; }
+
+/* Checklist */
+.profile-summary { font-size: 0.9rem; color: var(--muted); }
+.checklist { list-style: none; padding: 0; margin: 0 0 16px; counter-reset: step; }
+.checklist li { counter-increment: step; margin-bottom: 10px; }
+.step-link {
+  display: grid; gap: 2px; padding: 12px 14px 12px 48px; position: relative;
+  background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+  color: var(--ink); text-decoration: none;
+}
+.step-link::before {
+  content: counter(step); position: absolute; left: 14px; top: 12px;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; font-size: 0.85rem; font-weight: 700;
+}
+.step-link:hover { border-color: var(--accent); }
+.phase { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.step-title { font-weight: 600; }
+.step-deadline { font-size: 0.9rem; color: var(--muted); }
+
+/* Guide */
+.deadline-box { background: var(--warn-bg); border-radius: 8px; padding: 10px 14px; }
+.guide-section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+.guide-section p, .guide-section ul, .guide-section ol { margin: 0; }
+.guide-section ul, .guide-section ol { padding-left: 20px; }
+.note { font-size: 0.95rem; }
+.unverified { color: var(--error); font-size: 0.9rem; font-weight: 600; }
+.verified { color: var(--ok); font-size: 0.9rem; }
+.disclaimer { font-size: 0.85rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+
+.site-footer { max-width: 640px; margin: 24px auto; padding: 0 16px; font-size: 0.8rem; color: var(--muted); }
+
+@media (min-width: 720px) {
+  h1 { font-size: 1.9rem; }
+  main { padding: 24px 16px; }
+}
