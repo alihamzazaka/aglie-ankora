@@ -52,6 +52,12 @@ const it = {
   disclaimer: 'Ankora è un progetto studentesco del team Newbies. Orienta, ma non è consulenza legale e non è un servizio ufficiale di unibz.',
   privacy: 'Le risposte restano solo su questo dispositivo.', deleteData: 'Cancella i miei dati', deleteConfirm: 'Cancellare risposte e progressi?', deleteYes: 'Cancella', cancel: 'Annulla',
   notFound: 'Questa pagina non esiste', notFoundText: 'Torna al percorso e scegli una tappa.',
+  navPhrases: 'Frasi',
+  stampsTitle: 'Ogni pratica è un francobollo da conquistare.', stampsLead: 'Apri una guida, segui i passaggi, ricevi il timbro.',
+  calcTitle: 'Otto giorni lavorativi. Quali?', calcLead: 'È il tempo per chiedere il permesso di soggiorno, se non hai la cittadinanza UE e resti più di 90 giorni. Scegli il giorno di arrivo: weekend e festivi non contano.',
+  calcLabel: 'Giorno di arrivo', calcResult: (d) => `Hai tempo fino a ${d}.`, calcArrive: 'Arrivo', calcOff: 'non conta',
+  phrasesTeaser: 'Allo sportello, con le parole giuste.', phrasesTeaserLead: 'Ascolta la frase o mostrala a tutto schermo a chi hai davanti.', phrasesAll: 'Tutte le frasi',
+  phrasesTitle: 'Frasi per i primi giorni', phrasesLead: 'In Alto Adige si parla italiano e tedesco. Scegli la lingua, ascolta e ripeti.', phrasesSpeak: 'Voglio parlare', listen: 'Ascolta', showBig: 'Mostra', noVoice: 'Su questo dispositivo manca la voce per questa lingua.',
 };
 
 const de = {
@@ -102,6 +108,12 @@ const de = {
   disclaimer: 'Ankora ist ein Studienprojekt des Teams Newbies. Es bietet Orientierung, aber keine Rechtsberatung, und ist kein offizieller Dienst der unibz.',
   privacy: 'Ihre Antworten bleiben nur auf diesem Gerät.', deleteData: 'Meine Daten löschen', deleteConfirm: 'Antworten und Fortschritt löschen?', deleteYes: 'Löschen', cancel: 'Abbrechen',
   notFound: 'Diese Seite gibt es nicht', notFoundText: 'Gehen Sie zurück und wählen Sie eine Etappe.',
+  navPhrases: 'Sätze',
+  stampsTitle: 'Jeder Behördengang ist eine Marke für Ihr Album.', stampsLead: 'Anleitung öffnen, Schritte erledigen, Stempel bekommen.',
+  calcTitle: 'Acht Arbeitstage. Aber welche?', calcLead: 'So lange haben Sie für den Antrag auf Aufenthaltsgenehmigung, wenn Sie keine EU-Bürgerschaft haben und länger als 90 Tage bleiben. Wählen Sie den Ankunftstag: Wochenenden und Feiertage zählen nicht.',
+  calcLabel: 'Ankunftstag', calcResult: (d) => `Sie haben Zeit bis ${d}.`, calcArrive: 'Ankunft', calcOff: 'zählt nicht',
+  phrasesTeaser: 'Am Schalter die richtigen Worte.', phrasesTeaserLead: 'Hören Sie den Satz an oder zeigen Sie ihn groß auf dem Bildschirm.', phrasesAll: 'Alle Sätze',
+  phrasesTitle: 'Sätze für die ersten Tage', phrasesLead: 'In Südtirol spricht man Italienisch und Deutsch. Sprache wählen, anhören, nachsprechen.', phrasesSpeak: 'Ich möchte sprechen', listen: 'Anhören', showBig: 'Zeigen', noVoice: 'Auf diesem Gerät fehlt die Stimme für diese Sprache.',
 };
 
 const en = {
@@ -152,6 +164,12 @@ const en = {
   disclaimer: 'Ankora is a student project by Team Newbies. It offers guidance, not legal advice, and is not an official unibz service.',
   privacy: 'Your answers stay on this device only.', deleteData: 'Delete my data', deleteConfirm: 'Delete your answers and progress?', deleteYes: 'Delete', cancel: 'Cancel',
   notFound: 'This page does not exist', notFoundText: 'Go back to your journey and choose a stop.',
+  navPhrases: 'Phrases',
+  stampsTitle: 'Every errand is a stamp to collect.', stampsLead: 'Open a guide, follow the steps, get it postmarked.',
+  calcTitle: 'Eight working days. Which ones?', calcLead: 'That is how long you have to apply for your residence permit if you are not an EU citizen and stay more than 90 days. Pick the day you arrive: weekends and public holidays do not count.',
+  calcLabel: 'Day of arrival', calcResult: (d) => `You have until ${d}.`, calcArrive: 'Arrival', calcOff: 'doesn’t count',
+  phrasesTeaser: 'The right words at the counter.', phrasesTeaserLead: 'Listen to the phrase, or show it full screen to the person in front of you.', phrasesAll: 'All phrases',
+  phrasesTitle: 'Phrases for your first days', phrasesLead: 'South Tyrol speaks Italian and German. Pick a language, listen and repeat.', phrasesSpeak: 'I want to speak', listen: 'Listen', showBig: 'Show', noVoice: 'This device has no voice for this language.',
 };
 
 export const messages = { it, de, en };
@@ -175,6 +193,9 @@ export function translator(lang) {
     t,
     pick: (text) => text[lang] ?? text[DEFAULT_LANGUAGE],
     date: (iso) => utc(iso, { day: 'numeric', month: 'long', year: 'numeric' }),
+    dayDate: (iso) => utc(iso, { weekday: 'long', day: 'numeric', month: 'long' }),
+    dayShort: (iso) => utc(iso, { weekday: 'short' }),
+    monthShort: (iso) => utc(iso, { month: 'short' }),
     shortDate: (iso) => utc(iso, { day: 'numeric', month: 'long' }),
     // 2024-01-01 was a Monday, so weekday 1 = Monday.
     weekday: (n) => utc(`2024-01-0${n}`, { weekday: 'long' }),

@@ -91,6 +91,13 @@ export function createScene({ stops = 0, progress = 0, loop = false, band = 0, d
       `M${tx + x},560 v${-h} l${w / 2},-9 l${w / 2},9 v${h}Z`).join(' ');
     const spire = `M${tx + 46},560 v-26 h26 v26Z M${tx + 66},560 v-48 l3,-6 l3.5,-36 l3.5,36 l3,6 v48Z`;
 
+    // Apple trees along the valley floor: Bolzano sits among orchards.
+    const apples = svg('g', {}, Array.from({ length: Math.round(W / 70) }, (_, i) => {
+      const x = W * 0.46 + i * 44, y = 584 + 6 * Math.sin(i * 2.3);
+      return x > W + 20 ? null : svg('g', { transform: `translate(${x} ${y})` }, path('M-2,0 V-14 H2 V0Z', 'trunk'), svg('circle', { cx: 0, cy: -22, r: 15, class: 'crown' }),
+        [[-6, -26], [5, -30], [7, -18], [-4, -15]].map(([cx, cy]) => svg('circle', { cx, cy, r: 2.800, class: 'apple' })));
+    }).filter(Boolean));
+
     cabin = svg('g', { class: 'cabin' }, svg('g', { class: 'sway' },
       path('M-7,-2 H7 M0,-2 V13', 'hanger'),
       svg('rect', { x: -17, y: 13, width: 34, height: 25, rx: 7, class: 'cabin-body' }),
@@ -101,10 +108,13 @@ export function createScene({ stops = 0, progress = 0, loop = false, band = 0, d
 
     const picture = svg('svg', { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: 'none', focusable: 'false', style: `top:auto;bottom:0;height:${height}px` },
       svg('g', { class: 'layer layer-far' }, svg('circle', { cx: W * 0.74, cy: 128 + dy * 0.5, r: 34, class: 'sun' })),
+      // Clouds drift behind the peaks.
+      svg('g', { class: 'layer layer-far' }, [[0.7, 56, 1.1], [0.86, 40, 0.8], [0.78, 215, 0.7], [1.05, 150, 1]].map(([x, y, s], i) =>
+        svg('g', { transform: `translate(${W * x} ${y + dy * 0.2}) scale(${s})` }, path('M-58,18 a18,18 0 0 1 8,-34 a30,30 0 0 1 54,-12 a24,24 0 0 1 42,14 a17,17 0 0 1 6,32Z', `cloud cloud-${i}`)))),
       svg('g', { class: 'layer layer-ridge' }, path(massif, 'rock'), path(shade, 'rock-shade'),
         svg('g', { class: 'dusk' }, path(massif, 'rock-dusk'), path(shade, 'rock-dusk-shade')), path(ledges, 'ledges')),
       svg('g', { class: 'layer layer-hill' }, path(curve(-34, 9), 'hill-back')),
-      path(curve(0, 4), 'hill'), path(trees, 'trees'), path(town, 'town'), path(spire, 'spire'), path(vines, 'vines'),
+      path(curve(0, 4), 'hill'), path(trees, 'trees'), path(town, 'town'), path(spire, 'spire'), path(vines, 'vines'), apples,
       pylons, station(W * 0.1, 512, 'station'), station(W * 0.88, 342, 'station'), cable, stations, cabin);
     root.querySelector('svg')?.remove();
     root.append(picture);

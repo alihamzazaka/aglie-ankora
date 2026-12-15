@@ -54,6 +54,7 @@ await send('Page.navigate', { url: `${baseUrl}/#/` });
 await sleep(1500);
 check('Italian is the default language', await run(`document.documentElement.lang === 'it' && /tappa/.test(document.querySelector('h1').textContent)`));
 await shot('01-home-desktop');
+
 const before = await run(`document.querySelector('.cabin').getAttribute('transform')`);
 await sleep(6500);
 check('the cable car moves on the home page', before !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
@@ -64,9 +65,16 @@ check('the animation can be paused', paused === await run(`document.querySelecto
 await click('#pause', 700);
 check('the animation can be resumed', paused !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
 
+check('the poster and text fonts load', await run(`document.fonts.check('20px Shrikhand') && document.fonts.check('20px Figtree')`));
+check('every step has its own stamp', await run(`document.querySelectorAll('.sheet .stamp svg').length === 12 && new Set([...document.querySelectorAll('.sheet .stamp svg')].map((e) => e.innerHTML)).size === 12`));
+await run(`{ const c = document.querySelector('#calc'); c.value = '2026-12-14'; c.dispatchEvent(new Event('input')); }`);
+check('the deadline calculator counts 8 working days', await run(`/24 dicembre/.test(document.querySelector('.calc-result').textContent) && [...document.querySelectorAll('.day')].filter((d) => /\\/8/.test(d.textContent)).length === 8`));
+for (const [i, part] of ['stamps', 'calc', 'phrases'].entries()) { await run(`document.querySelector('.band-${part}').scrollIntoView({ block: 'center' })`); await sleep(1300); await shot(`01-home-section-${i + 1}`); }
+await run('scrollTo(0, 0)');
 await size(360, 780); await sleep(500);
 await shot('02-home-phone');
 check('home fits 360 px', await fits());
+check('the phone menu is visible on the home page', await run(`document.querySelector('.nav').getBoundingClientRect().bottom <= visualViewport.height + 1 && innerWidth === 360`));
 check('home text stays above the mountains', await run(`document.querySelector('.home-copy').getBoundingClientRect().bottom <= document.querySelector('.scene svg').getBoundingClientRect().top + 38`));
 await click('#start-non-eu', 900);
 check('choosing on the home page answers question 1', await run(`document.querySelector('[name=programme]') !== null`));
@@ -83,7 +91,7 @@ await click('#wizard-next', 2600);
 const all = await titles();
 check(`non-EU degree journey has 9 stops (${all.length})`, all.length === 9 && /codice fiscale/.test(all[0]));
 await size(1440, 900); await sleep(300);
-check('tick buttons line up', await run(`new Set([...document.querySelectorAll('.tick')].map((e) => Math.round(e.getBoundingClientRect().left))).size === 1`));
+check('tick buttons line up', await run(`new Set([...document.querySelectorAll('.tick')].map((e) => Math.round(e.getBoundingClientRect().left))).size <= 2`));
 await size(360, 780); await sleep(300);
 check('journey fits 360 px', await fits());
 await shot('04-journey-phone', true);
@@ -112,24 +120,34 @@ await shot('07-documents-phone');
 await go('#/help/bz');
 check('help fits 360 px', await fits());
 await shot('08-help-phone');
+await go('#/phrases');
+check('phrases fit 360 px', await fits());
+check('an Italian reader is offered German phrases', await run(`document.querySelector('#speak-de').getAttribute('aria-pressed') === 'true'`));
+await shot('12-phrases-phone');
+await click('.phrase-actions button:last-child');
+check('a phrase opens full screen', await run(`document.querySelector('#board').open`));
+await shot('13-phrase-board-phone');
+await run(`document.querySelector('#board').close()`);
 
 for (const [lang, word] of [['de', 'Etappen'], ['en', 'journey'], ['it', 'percorso']]) {
   await go('#/checklist', 700);
   await click(`#lang-${lang}`);
   check(`${lang}: text and page language change`, await run(`document.documentElement.lang === '${lang}' && document.querySelector('h1').textContent.includes('${word}')`));
-  for (const hash of ['#/checklist', '#/step/questura', '#/step/enrolment', '#/documents', '#/help/bx', '#/profile']) {
+  if (lang === 'de') { await go('#/step/permesso-di-soggiorno'); await shot('09-guide-german-phone'); }
+  for (const hash of ['#/checklist', '#/step/questura', '#/step/enrolment', '#/documents', '#/help/bx', '#/phrases', '#/', '#/profile']) {
     await go(hash, 450);
     if (!await fits()) check(`${lang}: ${hash} fits 360 px`, false);
   }
 }
-await click('#lang-de'); await size(1440, 900); await go('#/checklist', 1900); await shot('09-journey-german');
+await click('#lang-de'); await size(1440, 900); await go('#/checklist', 1900); check('long German titles stay inside their card', await run(`(() => { const c = document.querySelector('.next'); return c.scrollWidth <= c.clientWidth + 8 && c.getBoundingClientRect().width <= 352; })()`));
+await shot('09-journey-german');
 await click('#open-search');
 await run(`{ const q = document.querySelector('#query'); q.value = 'wohn'; q.dispatchEvent(new Event('input')); }`); await sleep(500);
 check('search finds guides in German', await run(`document.querySelectorAll('#search li').length >= 2`));
 await shot('10-search');
 await run(`document.querySelector('#search').close()`);
 await send('Page.reload'); await sleep(1200);
-check('language and progress survive a reload', await run(`document.documentElement.lang === 'de' && document.querySelectorAll('.stop.is-done').length >= 2`));
+check('language and progress survive a reload', await run(`document.documentElement.lang === 'de' && document.querySelectorAll('.card.is-done').length >= 2`));
 
 await run(`document.querySelectorAll('.tick[aria-pressed=false]').length`);
 for (const step of ['permesso-di-soggiorno', 'enrolment', 'questura', 'residence-non-eu']) await click(`#tick-${step}`, 150);

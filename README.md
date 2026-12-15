@@ -9,10 +9,13 @@ arrival procedures that apply to them, in the right order, each with a step-by-s
 ## What it does
 
 - Interface and guides in Italian (default), German and English.
-- Eleven guides, with deadlines counted from the arrival date (Italian public holidays included).
+- Twelve guides, each with its own illustrated stamp that is postmarked when the step is finished, with deadlines counted from the arrival date (Italian public holidays included).
 - Progress on a cable car that climbs towards the Catinaccio/Rosengarten as steps are finished.
 - One list of every document to prepare, which can be printed.
 - Deadlines exported to a calendar, costs added up, search, and offices with opening hours and directions.
+- A phrasebook in Italian and German: listen to a phrase or show it full screen at the counter.
+- A calculator that shows which days count towards the 8-working-day permit deadline.
+- Can be installed on a phone and works offline after the first visit.
 - Answers stay in the browser: no account, no tracking, and one button deletes everything.
 
 The animation stops for anyone who has asked their device for reduced motion.
@@ -31,6 +34,13 @@ npm run build    # copies the site into _site/ (used by the deployment)
 node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome.exe" http://127.0.0.1:8080 docs/evidence/sprint-2
 ```
 
+## Publish on your own hosting
+
+1. Run `npm run build`.
+2. Upload everything **inside** `_site/` to the public folder of your domain (often `public_html`).
+
+No database, PHP or Node.js is needed on the server. Use HTTPS: offline mode only works with it.
+
 ## Project layout
 
 | Path | What it holds |
@@ -42,7 +52,9 @@ node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome
 | `src/store.js` | Progress, documents, costs and deleting the data (PB-06, PB-10) |
 | `src/i18n.js` | Interface text in the three languages (PB-19) |
 | `src/search.js` | Search in guides and offices (PB-16) |
-| `src/scene.js` | The animated mountain scene |
+| `src/scene.js`, `src/stamps.js` | The animated mountain scene; the stamps and postmark |
+| `content/phrases.js` | The phrasebook |
+| `assets/` | Fonts (Shrikhand and Figtree, SIL Open Font License) and app icons |
 | `content/steps.js` | Guide content only, no logic (PB-03, PB-08); edit this to update a guide |
 | `content/documents.js`, `content/places.js` | Document names; offices and opening hours (PB-10, PB-17) |
 | `tests/` | Automated tests (Node's built-in test runner) |

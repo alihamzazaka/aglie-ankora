@@ -4,12 +4,14 @@ import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/plac
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from './store.js';
-import { dueInfo, todayIso } from './deadlines.js';
+import { phraseGroups } from '../content/phrases.js';
+import { dueInfo, todayIso, addWorkingDays, isWorkingDay, addDays, daysBetween } from './deadlines.js';
 import { toIcs } from './calendar.js';
 import { buildIndex, search } from './search.js';
 import { LANGUAGES, loadLanguage, saveLanguage, translator } from './i18n.js';
 import { createScene } from './scene.js';
 import { el, icon } from './dom.js';
+import { stamp, celebrate } from './stamps.js';
 
 const app = document.getElementById('app');
 let tr = translator(loadLanguage(localStorage));
@@ -21,7 +23,8 @@ let sceneKey = '';
 const getProfile = () => loadProfile(localStorage);
 const getProgress = () => loadProgress(localStorage);
 const getJourney = (profile) => buildChecklist(profile, steps);
-const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+// Large headings: tells the browser where long German words may break.
+const soft = (text) => text.replace(/(Aufenthalts|Kranken)(genehmigung|versicherungs?)/g, '$1\u00AD$2').replace('versicherungskarte', 'versicherungs\u00ADkarte');
 
 // --- Rendering ---------------------------------------------------------------
 
@@ -65,6 +68,7 @@ function renderChrome(page) {
       link('#/checklist', t('navTrip'), 'trip', page === 'checklist' || page === 'step'),
       link('#/documents', t('navDocuments'), 'folder', page === 'documents'),
     ] : []),
+    link('#/phrases', t('navPhrases'), 'chat', page === 'phrases'),
     link('#/help', t('navHelp'), 'help', page === 'help'),
     el('button', { type: 'button', id: 'open-search', onclick: openSearch }, icon('search'), el('span', {}, t('navSearch'))),
   );
@@ -104,8 +108,17 @@ function askDelete(event) {
 
 // --- Shared parts ------------------------------------------------------------
 
-// Step numbers look like the red-white-red trail markers painted on Alpine paths.
-const marker = (n, done) => el('span', { class: done ? 'marker is-done' : 'marker' }, done ? icon('check') : String(n));
+// The step that was just finished, so only its postmark is thumped on.
+let fresh = null;
+function toggleStep(id) {
+  const finishing = !getProgress().done.includes(id);
+  fresh = finishing ? id : null;
+  const before = summary(getJourney(getProfile()), getProgress());
+  update((p) => toggleDone(p, id));
+  const after = summary(getJourney(getProfile()), getProgress());
+  if (finishing && after.done === after.total && before.done < before.total) celebrate();
+  fresh = null;
+}
 
 const external = (href, label, className = 'link-out') =>
   el('a', { href, target: '_blank', rel: 'noopener noreferrer', class: className }, label, icon('external'), el('span', { class: 'sr' }, ` ${t('newTab')}`));
@@ -142,7 +155,7 @@ function homeView({ enter }) {
     pause.replaceChildren(icon(view.isPaused() ? 'play' : 'pause'));
   };
   label();
-  show(el('div', { class: 'home', onpointermove: parallax },
+  show([el('div', { class: 'home', onpointermove: parallax },
     view.root,
     el('div', { class: 'home-copy' },
       el('h1', {}, t('homeTitle')),
@@ -155,8 +168,52 @@ function homeView({ enter }) {
             el('button', { type: 'button', class: 'button', id: 'start-non-eu', onclick: () => start('non-eu') }, t('nonEu')),
             el('button', { type: 'button', class: 'button button-light', id: 'start-eu', onclick: () => start('eu') }, t('eu'))),
           el('p', { class: 'small' }, t('homeNote')))),
-    pause),
+    pause), stampsSection(), calculatorSection(), phrasesSection()],
   { page: 'home', enter, withScene: true });
+}
+
+// Every guide as a stamp: an overview that is also a way in.
+function stampsSection() {
+  return el('section', { class: 'band band-stamps' },
+    el('h2', {}, t('stampsTitle')), el('p', { class: 'lead' }, t('stampsLead')),
+    el('ul', { class: 'sheet' }, steps.map((step, i) => el('li', { style: { '--i': i } },
+      el('a', { href: `#/step/${step.id}` }, stamp(step.id), el('span', {}, pick(step.title)))))));
+}
+
+// Shows which days count towards the permit deadline, one tile per day.
+let arrivalGuess = null;
+function calculatorSection() {
+  const days = el('ol', { class: 'days' });
+  const result = el('p', { class: 'calc-result', role: 'status' });
+  const input = el('input', { type: 'date', id: 'calc', value: arrivalGuess || getProfile()?.arrivalDate || todayIso(), oninput: draw });
+  function draw() {
+    const arrival = input.value;
+    if (!/^20\d\d-\d\d-\d\d$/.test(arrival)) return;
+    arrivalGuess = arrival;
+    const end = addWorkingDays(arrival, 8);
+    let count = 0;
+    days.replaceChildren(...Array.from({ length: daysBetween(arrival, end) + 1 }, (_, i) => {
+      const date = addDays(arrival, i);
+      const counts = i > 0 && isWorkingDay(date);
+      if (counts) count += 1;
+      return el('li', { class: i === 0 ? 'day is-arrival' : counts ? (date === end ? 'day is-last' : 'day') : 'day is-off', style: { '--i': i } },
+        el('span', {}, tr.dayShort(date)), el('strong', {}, String(Number(date.slice(8)))), el('span', {}, i === 0 ? t('calcArrive') : counts ? `${count}/8` : t('calcOff')));
+    }));
+    result.textContent = t('calcResult', tr.dayDate(end));
+  }
+  draw();
+  return el('section', { class: 'band band-calc' },
+    el('div', { class: 'calc-copy' }, el('h2', {}, t('calcTitle')), el('p', { class: 'lead' }, t('calcLead')),
+      el('label', { for: 'calc' }, t('calcLabel')), input),
+    el('div', {}, days, result, el('a', { href: '#/step/permesso-di-soggiorno', class: 'button' }, t('openGuide'), icon('arrow'))));
+}
+
+function phrasesSection() {
+  const office = phraseGroups[0].phrases;
+  return el('section', { class: 'band band-phrases' },
+    el('div', {}, el('h2', {}, t('phrasesTeaser')), el('p', { class: 'lead' }, t('phrasesTeaserLead')),
+      el('a', { href: '#/phrases', class: 'button' }, t('phrasesAll'), icon('arrow'))),
+    el('ul', { class: 'bubbles' }, phraseCard(office[0], 'it', 0), phraseCard(office[2], 'de', 1), phraseCard(office[4], 'it', 2)));
 }
 
 function parallax(event) {
@@ -251,14 +308,14 @@ function journeyView({ enter }) {
   const item = (step) => {
     const due = isDone(step) ? null : dueInfo(step, profile, today);
     const finished = isDone(step);
-    return el('li', { class: finished ? 'stop is-done' : step === next ? 'stop is-next' : 'stop', style: { '--i': list.indexOf(step) } },
-      marker(list.indexOf(step) + 1, finished),
+    return el('li', { class: finished ? 'card is-done' : step === next ? 'card is-next' : 'card', style: { '--i': list.indexOf(step) } },
+      stamp(step.id, { number: list.indexOf(step) + 1, done: finished, fresh: fresh === step.id }),
       el('a', { href: `#/step/${step.id}`, class: 'stop-link' },
         el('strong', { class: 'step-title' }, pick(step.title)),
-        el('span', { class: 'stop-when' }, due ? dueDate(due) : pick(step.when))),
-      due ? chip(due) : null,
+        el('span', { class: 'stop-when' }, due ? dueDate(due) : pick(step.when)),
+        due ? chip(due) : null),
       el('button', { type: 'button', class: 'tick', id: `tick-${step.id}`, 'aria-pressed': String(finished), 'aria-label': `${t(finished ? 'markUndone' : 'markDone')}: ${pick(step.title)}`,
-        onclick: () => update((p) => toggleDone(p, step.id)) }, icon('check')));
+        onclick: () => toggleStep(step.id) }, icon('check'), el('span', {}, t(finished ? 'markUndone' : 'markDone'))));
   };
   const phases = { 'before-arrival': 'phaseBefore', 'after-arrival': 'phaseAfter', settling: 'phaseSettling' };
 
@@ -275,8 +332,9 @@ function journeyView({ enter }) {
         })),
       el('aside', { class: 'trip-side' },
         next ? el('section', { class: 'next' },
+          stamp(next.id),
           el('h2', {}, t('nextStop')),
-          el('p', { class: 'next-title' }, pick(next.title)),
+          el('p', { class: 'next-title' }, soft(pick(next.title))),
           el('p', {}, nextDue ? `${countdown(nextDue)}. ${dueDate(nextDue)}.` : `${pick(next.when)}.`),
           el('a', { href: `#/step/${next.id}`, class: 'button button-light' }, t('openGuide'), icon('arrow'))) : null,
         dated.length ? el('section', { class: 'dates' },
@@ -329,9 +387,8 @@ function stepView({ enter }, id) {
   show(el('article', { class: 'guide' },
     el('a', { href: profile ? '#/checklist' : '#/', class: 'back' }, icon('back'), t('backToTrip')),
     el('header', { class: 'guide-head' },
-      index >= 0 ? marker(index + 1, finished) : null,
-      el('h1', {}, pick(step.title)),
-      el('p', { class: 'guide-what' }, pick(g.what))),
+      stamp(step.id, { number: index >= 0 ? index + 1 : null, done: finished, fresh: fresh === id }),
+      el('div', {}, el('h1', {}, soft(pick(step.title))), el('p', { class: 'guide-what' }, pick(g.what)))),
     el('div', { class: 'guide-body' },
       el('div', { class: 'guide-main' },
         section('todo', 'todo', el('ol', { class: 'tasks' }, g.steps.map((s, i) => el('li', {},
@@ -353,7 +410,7 @@ function stepView({ enter }, id) {
         section('sources', 'sources', el('ul', {}, g.sources.map((s) => el('li', {}, external(pick(s.url), pick(s.label))))),
           el('p', { class: 'small' }, g.lastVerified ? t('verified', tr.date(g.lastVerified)) : g.sourceRead ? t('unverified', tr.date(g.sourceRead)) : t('unverifiedNoDate'))))),
     index >= 0 ? el('footer', { class: 'guide-foot' },
-      el('button', { type: 'button', id: 'toggle-done', class: finished ? 'button button-done' : 'button', 'aria-pressed': String(finished), onclick: () => update((p) => toggleDone(p, id)) }, icon('check'), t(finished ? 'markUndone' : 'markDone')),
+      el('button', { type: 'button', id: 'toggle-done', class: finished ? 'button button-done' : 'button', 'aria-pressed': String(finished), onclick: () => toggleStep(id) }, icon('check'), t(finished ? 'markUndone' : 'markDone')),
       following ? el('a', { href: `#/step/${following.id}`, class: 'next-link' }, el('span', { class: 'small' }, t('nextStep')), el('strong', {}, pick(following.title)), icon('arrow')) : null) : null),
   { page: 'step', enter });
 }
@@ -378,6 +435,57 @@ function documentsView({ enter }) {
         el('span', {}, el('strong', {}, pick(documents[id])))),
       el('p', { class: 'small' }, `${t('neededFor')}: `, neededFor.map((s, k) => [k ? ', ' : '', el('a', { href: `#/step/${s.id}` }, pick(s.title))])))))),
   { page: 'documents', enter });
+}
+
+// --- Phrases ------------------------------------------------------------------------
+
+let spoken = null;
+function speak(text, lang) {
+  const synth = window.speechSynthesis;
+  const note = document.getElementById('voice-note');
+  const voices = synth?.getVoices() ?? [];
+  const voice = voices.find((v) => v.lang.toLowerCase().startsWith(lang));
+  if (!synth || (voices.length && !voice)) { if (note) note.textContent = t('noVoice'); return; }
+  if (note) note.textContent = '';
+  synth.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = lang === 'it' ? 'it-IT' : 'de-DE';
+  if (voice) utterance.voice = voice;
+  utterance.rate = 0.85;
+  synth.speak(utterance);
+}
+
+const board = document.getElementById('board');
+function showBoard(text, lang) {
+  board.replaceChildren(
+    el('p', { lang }, text),
+    el('button', { type: 'button', class: 'button button-light', onclick: () => board.close() }, icon('close'), t('close')));
+  board.setAttribute('aria-label', text);
+  board.showModal();
+}
+board.addEventListener('click', (event) => { if (event.target === board) board.close(); });
+
+function phraseCard(phrase, lang, i) {
+  return el('li', { class: `phrase phrase-${lang}`, style: { '--i': i } },
+    el('p', { class: 'phrase-text', lang }, phrase[lang]),
+    tr.lang === lang ? null : el('p', { class: 'phrase-meaning' }, pick(phrase)),
+    el('div', { class: 'phrase-actions' },
+      el('button', { type: 'button', 'aria-label': `${t('listen')}: ${phrase[lang]}`, onclick: () => speak(phrase[lang], lang) }, icon('speak'), t('listen')),
+      el('button', { type: 'button', 'aria-label': `${t('showBig')}: ${phrase[lang]}`, onclick: () => showBoard(phrase[lang], lang) }, icon('expand'), t('showBig'))));
+}
+
+function phrasesView({ enter }) {
+  // Someone reading in Italian most likely wants German, and the other way round.
+  const lang = spoken ?? (tr.lang === 'it' ? 'de' : 'it');
+  const names = { it: 'Italiano', de: 'Deutsch' };
+  show(el('div', { class: 'page page-wide' },
+    el('h1', {}, t('phrasesTitle')), el('p', { class: 'lead' }, t('phrasesLead')),
+    el('div', { class: 'switch', role: 'group', 'aria-label': t('phrasesSpeak') }, el('span', {}, t('phrasesSpeak')), ['it', 'de'].map((l) =>
+      el('button', { type: 'button', id: `speak-${l}`, lang: l, 'aria-pressed': String(l === lang), onclick: () => { spoken = l; phrasesView({ enter: false }); } }, names[l]))),
+    el('p', { id: 'voice-note', class: 'small', role: 'status' }),
+    phraseGroups.map((group) => el('section', { class: 'phrase-group' }, el('h2', {}, pick(group.name)),
+      el('ul', { class: 'bubbles' }, group.phrases.map((p, i) => phraseCard(p, lang, i)))))),
+  { page: 'phrases', enter });
 }
 
 // --- Help ---------------------------------------------------------------------------
@@ -469,6 +577,7 @@ function route({ enter = true } = {}) {
   else if (page === 'checklist') journeyView({ enter });
   else if (page === 'step') stepView({ enter }, param);
   else if (page === 'documents') documentsView({ enter });
+  else if (page === 'phrases') phrasesView({ enter });
   else if (page === 'help') helpView({ enter }, param);
   else notFoundView({ enter });
 }
@@ -478,6 +587,8 @@ document.getElementById('skip').addEventListener('click', (event) => { event.pre
 
 window.addEventListener('hashchange', () => {
   if (dialog.open) dialog.close();
+  if (board.open) board.close();
+  window.speechSynthesis?.cancel();
   // Cross-fades between pages where the browser supports it.
   if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     // The browser may skip the fade, for example while the window is resized. The page still changes.
@@ -485,3 +596,6 @@ window.addEventListener('hashchange', () => {
   } else route();
 });
 route();
+
+// Works offline after the first visit. The build writes sw.js, so there is none during development.
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
