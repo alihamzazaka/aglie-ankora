@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -21,7 +22,7 @@ jobs:
   # Every merge to main is deployed to GitHub Pages (PB-01).
   # One-time setup: repository Settings > Pages > Source: "GitHub Actions".
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: test
     runs-on: ubuntu-latest
     permissions:
@@ -36,6 +37,12 @@ jobs:
         with:
           node-version: 22
       - run: npm run build
+      # The Sprint 2 version is published next to the Sprint 1 increment, at /sprint-2/.
+      - uses: actions/checkout@v4
+        with:
+          ref: sprint-2
+          path: next
+      - run: npm run build --prefix next && cp -r next/_site _site/sprint-2
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
