@@ -1,0 +1,180 @@
+// Interface languages (PB-19). Italian is the default. Every key must exist in all three languages;
+// tests/features.test.js enforces it. Values may be functions when the text depends on a number.
+export const LANGUAGES = ['it', 'de', 'en'];
+export const DEFAULT_LANGUAGE = 'it';
+const KEY = 'ankora.lang';
+
+const it = {
+  pageTitle: 'Ankora · Il tuo arrivo a unibz',
+  skip: 'Vai al contenuto', language: 'Lingua',
+  navTrip: 'Percorso', navDocuments: 'Documenti', navHelp: 'Aiuto', navSearch: 'Cerca',
+  homeTitle: 'Dall’arrivo a casa, una tappa alla volta.',
+  homeLead: 'Permesso, codice fiscale, alloggio, sanità: Ankora ordina le pratiche per chi comincia a studiare a unibz.',
+  homeQuestion: 'Da dove parti?',
+  homeNote: 'Quattro domande, un minuto. Niente nome, niente passaporto.',
+  resume: 'Riprendi il percorso',
+  eu: 'Cittadinanza UE', euHint: 'Anche SEE', nonEu: 'Cittadinanza non UE', nonEuHint: 'Tutti gli altri Paesi',
+  degree: 'Corso di laurea', degreeHint: 'Triennale, magistrale o ciclo unico', exchange: 'Scambio', exchangeHint: 'Erasmus+, accordi bilaterali, freemover',
+  long: 'Più di 90 giorni', longHint: 'Un semestre o più', short: '90 giorni o meno', shortHint: 'Un soggiorno breve',
+  qCitizenship: 'Che cittadinanza hai?', qProgramme: 'Che cosa vieni a fare?', qLongStay: 'Quanto resti in Italia?', qArrival: 'Quando arrivi?',
+  qArrivalHint: 'Va bene anche una data indicativa, o quella del tuo arrivo se sei già qui.',
+  questionOf: (n, total) => `Domanda ${n} di ${total}`,
+  next: 'Avanti', back: 'Indietro', showTrip: 'Mostra il percorso',
+  errorChoice: 'Scegli una risposta per continuare.', errorDate: 'Inserisci la data di arrivo.',
+  tripTitle: 'Il tuo percorso', progress: (d, t) => `${d} di ${t} tappe`,
+  tripDone: 'Hai raggiunto la cima.', tripDoneText: 'Hai completato tutte le tappe obbligatorie. Ti diamo il benvenuto in Alto Adige.',
+  editAnswers: 'Modifica le risposte', arrival: 'arrivo',
+  nextStop: 'Prossima tappa', openGuide: 'Apri la guida', dates: 'Date da non perdere',
+  phaseBefore: 'Prima di partire', phaseAfter: 'Dopo l’arrivo', phaseSettling: 'Per ambientarti', optional: 'Consigliato',
+  markDone: 'Segna come fatto', markUndone: 'Fatto. Annulla',
+  daysLeft: (n) => (n === 0 ? 'Scade oggi' : n === 1 ? 'Manca 1 giorno' : `Mancano ${n} giorni`),
+  overdue: (n) => (n === 1 ? 'Scaduto da 1 giorno' : `Scaduto da ${n} giorni`),
+  opensIn: (n) => (n === 1 ? 'Apre domani' : `Apre tra ${n} giorni`), openNow: 'Già possibile',
+  by: (d) => `Entro il ${d}`, from: (d) => `Dal ${d}`, fromTo: (a, b) => `Dal ${a} al ${b}`,
+  overdueHelp: 'Il termine è passato: contatta subito lo Student Support.',
+  calendar: 'Aggiungi al calendario', costs: 'Costi obbligatori previsti', noCosts: 'nessuno',
+  exchangeNotice: 'Sei in scambio? Alcune regole sono diverse. Chiedi all’Ufficio Relazioni Internazionali:',
+  what: 'Che cos’è', who: 'Per chi', where: 'Dove', todo: 'Che cosa fare', bring: 'Che cosa portare', cost: 'Quanto costa', time: 'Tempi', sources: 'Fonti ufficiali',
+  total: 'Totale', goodToKnow: 'Da sapere', backToTrip: 'Torna al percorso', nextStep: 'Tappa successiva', when: 'Quando',
+  unverified: (d) => `Fonte letta il ${d}. Il team non ha ancora ricontrollato questa guida: fa fede la fonte ufficiale.`,
+  unverifiedNoDate: 'Bozza: il team non ha ancora controllato questa guida. Fa fede la fonte ufficiale.',
+  verified: (d) => `Controllata dal team il ${d}.`, newTab: '(si apre in una nuova scheda)',
+  documentsTitle: 'Che cosa mettere in cartella', documentsLead: 'Ogni documento compare una volta sola, con le tappe che lo richiedono.',
+  ready: (d, t) => `${d} di ${t} pronti`, print: 'Stampa la lista', neededFor: 'Serve per',
+  helpTitle: 'Chi ti può aiutare', helpLead: 'Uffici, orari e numeri utili nella tua sede.',
+  open: 'Aperto ora', closed: 'Chiuso ora', opensAt: (day, h) => `Apre ${day} alle ${h}`, closesAt: (h) => `Chiude alle ${h}`,
+  directions: 'Indicazioni', call: 'Chiama', write: 'Scrivi', book: 'Prenota',
+  emergency: 'Emergenza', emergencyText: 'In pericolo di vita chiama il 112.', campusEmergency: 'Emergenze nel campus, 24 ore su 24',
+  holidayNote: 'Gli orari non tengono conto delle festività.', civis: 'Servizi pubblici su myCIVIS', civisText: 'Borse di studio, studentati, medico di base: tutti i servizi della Provincia in un portale.',
+  searchTitle: 'Cerca', searchPlaceholder: 'permesso, affitto, medico…', searchEmpty: (q) => `Nessun risultato per “${q}”. Prova con una sola parola, per esempio “medico”.`, searchResults: (n) => (n === 1 ? '1 risultato' : `${n} risultati`),
+  typeStep: 'Guida', typePlace: 'Ufficio', typeDocument: 'Documento', close: 'Chiudi',
+  disclaimer: 'Ankora è un progetto studentesco del team Newbies. Orienta, ma non è consulenza legale e non è un servizio ufficiale di unibz.',
+  privacy: 'Le risposte restano solo su questo dispositivo.', deleteData: 'Cancella i miei dati', deleteConfirm: 'Cancellare risposte e progressi?', deleteYes: 'Cancella', cancel: 'Annulla',
+  notFound: 'Questa pagina non esiste', notFoundText: 'Torna al percorso e scegli una tappa.',
+};
+
+const de = {
+  pageTitle: 'Ankora · Ihr Start an der unibz',
+  skip: 'Zum Inhalt', language: 'Sprache',
+  navTrip: 'Etappen', navDocuments: 'Unterlagen', navHelp: 'Hilfe', navSearch: 'Suche',
+  homeTitle: 'Ankommen in Südtirol, Etappe für Etappe.',
+  homeLead: 'Aufenthalt, Steuernummer, Wohnen, Gesundheit: Ankora ordnet die Behördenwege für alle, die an der unibz beginnen.',
+  homeQuestion: 'Wo starten Sie?',
+  homeNote: 'Vier Fragen, eine Minute. Kein Name, kein Reisepass.',
+  resume: 'Weiter zu Ihren Etappen',
+  eu: 'EU-Staatsbürgerschaft', euHint: 'Auch EWR', nonEu: 'Nicht-EU-Staatsbürgerschaft', nonEuHint: 'Alle anderen Länder',
+  degree: 'Studiengang', degreeHint: 'Bachelor, Master oder einstufiger Master', exchange: 'Austausch', exchangeHint: 'Erasmus+, bilaterale Abkommen, Freemover',
+  long: 'Mehr als 90 Tage', longHint: 'Ein Semester oder länger', short: 'Höchstens 90 Tage', shortHint: 'Ein kurzer Aufenthalt',
+  qCitizenship: 'Welche Staatsbürgerschaft haben Sie?', qProgramme: 'Was führt Sie an die unibz?', qLongStay: 'Wie lange bleiben Sie in Italien?', qArrival: 'Wann kommen Sie an?',
+  qArrivalHint: 'Ein ungefähres Datum genügt. Sind Sie schon da, geben Sie den Ankunftstag ein.',
+  questionOf: (n, total) => `Frage ${n} von ${total}`,
+  next: 'Weiter', back: 'Zurück', showTrip: 'Etappen anzeigen',
+  errorChoice: 'Bitte wählen Sie eine Antwort.', errorDate: 'Bitte geben Sie das Ankunftsdatum ein.',
+  tripTitle: 'Ihre Etappen', progress: (d, t) => `${d} von ${t} Etappen`,
+  tripDone: 'Sie sind oben angekommen.', tripDoneText: 'Alle Pflichtetappen sind geschafft. Willkommen in Südtirol.',
+  editAnswers: 'Antworten ändern', arrival: 'Ankunft',
+  nextStop: 'Nächste Etappe', openGuide: 'Anleitung öffnen', dates: 'Wichtige Termine',
+  phaseBefore: 'Vor der Abreise', phaseAfter: 'Nach der Ankunft', phaseSettling: 'Zum Einleben', optional: 'Empfohlen',
+  markDone: 'Als erledigt markieren', markUndone: 'Erledigt. Rückgängig',
+  daysLeft: (n) => (n === 0 ? 'Läuft heute ab' : n === 1 ? 'Noch 1 Tag' : `Noch ${n} Tage`),
+  overdue: (n) => (n === 1 ? 'Seit 1 Tag abgelaufen' : `Seit ${n} Tagen abgelaufen`),
+  opensIn: (n) => (n === 1 ? 'Ab morgen möglich' : `In ${n} Tagen möglich`), openNow: 'Jetzt möglich',
+  by: (d) => `Bis ${d}`, from: (d) => `Ab ${d}`, fromTo: (a, b) => `${a} bis ${b}`,
+  overdueHelp: 'Die Frist ist vorbei: Wenden Sie sich sofort an den Student Support.',
+  calendar: 'In den Kalender', costs: 'Voraussichtliche Pflichtkosten', noCosts: 'keine',
+  exchangeNotice: 'Sie sind im Austausch? Einige Regeln sind anders. Fragen Sie das Büro für Internationale Beziehungen:',
+  what: 'Worum es geht', who: 'Für wen', where: 'Wo', todo: 'Was zu tun ist', bring: 'Was Sie mitbringen', cost: 'Was es kostet', time: 'Dauer', sources: 'Offizielle Quellen',
+  total: 'Gesamt', goodToKnow: 'Gut zu wissen', backToTrip: 'Zurück zu den Etappen', nextStep: 'Nächste Etappe', when: 'Wann',
+  unverified: (d) => `Quelle gelesen am ${d}. Das Team hat diese Anleitung noch nicht gegengeprüft: Es gilt die offizielle Quelle.`,
+  unverifiedNoDate: 'Entwurf: Das Team hat diese Anleitung noch nicht geprüft. Es gilt die offizielle Quelle.',
+  verified: (d) => `Vom Team geprüft am ${d}.`, newTab: '(öffnet einen neuen Tab)',
+  documentsTitle: 'Was in die Mappe gehört', documentsLead: 'Jede Unterlage steht nur einmal hier, mit den Etappen, die sie verlangen.',
+  ready: (d, t) => `${d} von ${t} bereit`, print: 'Liste drucken', neededFor: 'Nötig für',
+  helpTitle: 'Wer Ihnen hilft', helpLead: 'Büros, Öffnungszeiten und Nummern an Ihrem Standort.',
+  open: 'Jetzt geöffnet', closed: 'Jetzt geschlossen', opensAt: (day, h) => `Öffnet ${day} um ${h}`, closesAt: (h) => `Schließt um ${h}`,
+  directions: 'Route', call: 'Anrufen', write: 'Schreiben', book: 'Termin buchen',
+  emergency: 'Notfall', emergencyText: 'Bei Lebensgefahr wählen Sie 112.', campusEmergency: 'Notfälle am Campus, rund um die Uhr',
+  holidayNote: 'Feiertage sind nicht berücksichtigt.', civis: 'Öffentliche Dienste auf myCIVIS', civisText: 'Studienbeihilfen, Wohnheime, Hausarzt: alle Dienste des Landes in einem Portal.',
+  searchTitle: 'Suche', searchPlaceholder: 'Aufenthalt, Wohnen, Arzt …', searchEmpty: (q) => `Keine Treffer für „${q}“. Versuchen Sie es mit einem einzelnen Wort, etwa „Arzt“.`, searchResults: (n) => (n === 1 ? '1 Treffer' : `${n} Treffer`),
+  typeStep: 'Anleitung', typePlace: 'Büro', typeDocument: 'Unterlage', close: 'Schließen',
+  disclaimer: 'Ankora ist ein Studienprojekt des Teams Newbies. Es bietet Orientierung, aber keine Rechtsberatung, und ist kein offizieller Dienst der unibz.',
+  privacy: 'Ihre Antworten bleiben nur auf diesem Gerät.', deleteData: 'Meine Daten löschen', deleteConfirm: 'Antworten und Fortschritt löschen?', deleteYes: 'Löschen', cancel: 'Abbrechen',
+  notFound: 'Diese Seite gibt es nicht', notFoundText: 'Gehen Sie zurück und wählen Sie eine Etappe.',
+};
+
+const en = {
+  pageTitle: 'Ankora · Your arrival at unibz',
+  skip: 'Skip to content', language: 'Language',
+  navTrip: 'Journey', navDocuments: 'Documents', navHelp: 'Help', navSearch: 'Search',
+  homeTitle: 'From arrival to at home, one stop at a time.',
+  homeLead: 'Permit, tax code, housing, health: Ankora puts the paperwork in order for anyone starting at unibz.',
+  homeQuestion: 'Where do you start from?',
+  homeNote: 'Four questions, one minute. No name, no passport.',
+  resume: 'Continue your journey',
+  eu: 'EU citizen', euHint: 'Includes the EEA', nonEu: 'Non-EU citizen', nonEuHint: 'Every other country',
+  degree: 'Degree programme', degreeHint: 'Bachelor, master or single-cycle', exchange: 'Exchange', exchangeHint: 'Erasmus+, bilateral agreements, freemover',
+  long: 'More than 90 days', longHint: 'A semester or longer', short: '90 days or less', shortHint: 'A short stay',
+  qCitizenship: 'What is your citizenship?', qProgramme: 'What brings you to unibz?', qLongStay: 'How long will you stay in Italy?', qArrival: 'When do you arrive?',
+  qArrivalHint: 'A rough date is fine. If you are already here, enter the day you arrived.',
+  questionOf: (n, total) => `Question ${n} of ${total}`,
+  next: 'Next', back: 'Back', showTrip: 'Show my journey',
+  errorChoice: 'Choose an answer to continue.', errorDate: 'Enter your arrival date.',
+  tripTitle: 'Your journey', progress: (d, t) => `${d} of ${t} stops`,
+  tripDone: 'You made it to the top.', tripDoneText: 'Every required stop is done. Welcome to South Tyrol.',
+  editAnswers: 'Edit answers', arrival: 'arrival',
+  nextStop: 'Next stop', openGuide: 'Open the guide', dates: 'Dates to watch',
+  phaseBefore: 'Before you leave', phaseAfter: 'After you arrive', phaseSettling: 'Settling in', optional: 'Recommended',
+  markDone: 'Mark as done', markUndone: 'Done. Undo',
+  daysLeft: (n) => (n === 0 ? 'Due today' : n === 1 ? '1 day left' : `${n} days left`),
+  overdue: (n) => (n === 1 ? '1 day overdue' : `${n} days overdue`),
+  opensIn: (n) => (n === 1 ? 'Opens tomorrow' : `Opens in ${n} days`), openNow: 'Possible now',
+  by: (d) => `By ${d}`, from: (d) => `From ${d}`, fromTo: (a, b) => `${a} to ${b}`,
+  overdueHelp: 'The deadline has passed: contact Student Support right away.',
+  calendar: 'Add to calendar', costs: 'Expected required costs', noCosts: 'none',
+  exchangeNotice: 'On an exchange? Some rules differ. Ask the International Relations Office:',
+  what: 'What it is', who: 'Who it is for', where: 'Where to go', todo: 'What to do', bring: 'What to bring', cost: 'What it costs', time: 'How long it takes', sources: 'Official sources',
+  total: 'Total', goodToKnow: 'Good to know', backToTrip: 'Back to your journey', nextStep: 'Next stop', when: 'When',
+  unverified: (d) => `Source read on ${d}. The team has not double-checked this guide yet: the official source prevails.`,
+  unverifiedNoDate: 'Draft: the team has not checked this guide yet. The official source prevails.',
+  verified: (d) => `Checked by the team on ${d}.`, newTab: '(opens in a new tab)',
+  documentsTitle: 'What to put in your folder', documentsLead: 'Each document appears once, with the stops that ask for it.',
+  ready: (d, t) => `${d} of ${t} ready`, print: 'Print the list', neededFor: 'Needed for',
+  helpTitle: 'Who can help you', helpLead: 'Offices, opening hours and numbers on your campus.',
+  open: 'Open now', closed: 'Closed now', opensAt: (day, h) => `Opens ${day} at ${h}`, closesAt: (h) => `Closes at ${h}`,
+  directions: 'Directions', call: 'Call', write: 'Write', book: 'Book',
+  emergency: 'Emergency', emergencyText: 'If a life is in danger, call 112.', campusEmergency: 'Campus emergencies, 24 hours a day',
+  holidayNote: 'Public holidays are not taken into account.', civis: 'Public services on myCIVIS', civisText: 'Study grants, residences, family doctor: all provincial services in one portal.',
+  searchTitle: 'Search', searchPlaceholder: 'permit, housing, doctor…', searchEmpty: (q) => `No results for “${q}”. Try a single word, such as “doctor”.`, searchResults: (n) => (n === 1 ? '1 result' : `${n} results`),
+  typeStep: 'Guide', typePlace: 'Office', typeDocument: 'Document', close: 'Close',
+  disclaimer: 'Ankora is a student project by Team Newbies. It offers guidance, not legal advice, and is not an official unibz service.',
+  privacy: 'Your answers stay on this device only.', deleteData: 'Delete my data', deleteConfirm: 'Delete your answers and progress?', deleteYes: 'Delete', cancel: 'Cancel',
+  notFound: 'This page does not exist', notFoundText: 'Go back to your journey and choose a stop.',
+};
+
+export const messages = { it, de, en };
+const LOCALE = { it: 'it-IT', de: 'de-DE', en: 'en-GB' };
+
+export function loadLanguage(storage) {
+  const saved = storage.getItem(KEY);
+  return LANGUAGES.includes(saved) ? saved : DEFAULT_LANGUAGE;
+}
+export const saveLanguage = (storage, lang) => storage.setItem(KEY, lang);
+
+export function translator(lang) {
+  const t = (key, ...args) => {
+    const value = messages[lang][key] ?? messages[DEFAULT_LANGUAGE][key];
+    if (value === undefined) throw new Error(`Missing text: ${key}`);
+    return typeof value === 'function' ? value(...args) : value;
+  };
+  const utc = (iso, options) => new Intl.DateTimeFormat(LOCALE[lang], { timeZone: 'UTC', ...options }).format(new Date(`${iso}T00:00:00Z`));
+  return {
+    lang,
+    t,
+    pick: (text) => text[lang] ?? text[DEFAULT_LANGUAGE],
+    date: (iso) => utc(iso, { day: 'numeric', month: 'long', year: 'numeric' }),
+    shortDate: (iso) => utc(iso, { day: 'numeric', month: 'long' }),
+    // 2024-01-01 was a Monday, so weekday 1 = Monday.
+    weekday: (n) => utc(`2024-01-0${n}`, { weekday: 'long' }),
+    money: (amount) => new Intl.NumberFormat(LOCALE[lang], { style: 'currency', currency: 'EUR', minimumFractionDigits: amount % 1 ? 2 : 0 }).format(amount),
+  };
+}
