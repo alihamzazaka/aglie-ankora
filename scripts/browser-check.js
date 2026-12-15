@@ -33,7 +33,7 @@ const run = async (expression) => {
   if (result.exceptionDetails) errors.push(`check failed: ${expression}\n${result.exceptionDetails.exception?.description}`);
   return result.result?.value;
 };
-const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: width < 500 ? 2 : 1, mobile: width < 500 });
+const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: width < 500 ? 2 : 1, mobile: width < 900, screenWidth: width, screenHeight: height });
 const go = async (hash, wait = 900) => { await run(`location.hash = '${hash}'`); await sleep(wait); };
 const click = async (selector, wait = 450) => { await run(`document.querySelector('${selector}').click()`); await sleep(wait); };
 const shot = async (name, full = false) => {
@@ -44,7 +44,8 @@ const shot = async (name, full = false) => {
 };
 const results = [];
 const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
-const fits = () => run('document.documentElement.scrollWidth <= innerWidth');
+// Compared with the screen, not innerWidth: a phone zooms out when the page is too wide, so innerWidth grows with it.
+const fits = () => run('document.documentElement.scrollWidth <= screen.width && innerWidth <= screen.width');
 const titles = () => run(`[...document.querySelectorAll('.step-title')].map((e) => e.textContent)`);
 
 await send('Runtime.enable');
@@ -136,7 +137,11 @@ for (const [lang, word] of [['de', 'Etappen'], ['en', 'journey'], ['it', 'percor
   if (lang === 'de') { await go('#/step/permesso-di-soggiorno'); await shot('09-guide-german-phone'); }
   for (const hash of ['#/checklist', '#/step/questura', '#/step/enrolment', '#/documents', '#/help/bx', '#/phrases', '#/', '#/profile']) {
     await go(hash, 450);
-    if (!await fits()) check(`${lang}: ${hash} fits 360 px`, false);
+    for (const width of [320, 360, 390, 430, 600, 768]) {
+      await size(width, 780); await sleep(120);
+      if (!await fits()) check(`${lang}: ${hash} fits ${width} px`, false);
+    }
+    await size(360, 780);
   }
 }
 await click('#lang-de'); await size(1440, 900); await go('#/checklist', 1900); check('long German titles stay inside their card', await run(`(() => { const c = document.querySelector('.next'); return c.scrollWidth <= c.clientWidth + 8 && c.getBoundingClientRect().width <= 352; })()`));

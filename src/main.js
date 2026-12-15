@@ -23,8 +23,6 @@ let sceneKey = '';
 const getProfile = () => loadProfile(localStorage);
 const getProgress = () => loadProgress(localStorage);
 const getJourney = (profile) => buildChecklist(profile, steps);
-// Large headings: tells the browser where long German words may break.
-const soft = (text) => text.replace(/(Aufenthalts|Kranken)(genehmigung|versicherungs?)/g, '$1\u00AD$2').replace('versicherungskarte', 'versicherungs\u00ADkarte');
 
 // --- Rendering ---------------------------------------------------------------
 
@@ -334,7 +332,7 @@ function journeyView({ enter }) {
         next ? el('section', { class: 'next' },
           stamp(next.id),
           el('h2', {}, t('nextStop')),
-          el('p', { class: 'next-title' }, soft(pick(next.title))),
+          el('p', { class: 'next-title' }, pick(next.title)),
           el('p', {}, nextDue ? `${countdown(nextDue)}. ${dueDate(nextDue)}.` : `${pick(next.when)}.`),
           el('a', { href: `#/step/${next.id}`, class: 'button button-light' }, t('openGuide'), icon('arrow'))) : null,
         dated.length ? el('section', { class: 'dates' },
@@ -388,7 +386,7 @@ function stepView({ enter }, id) {
     el('a', { href: profile ? '#/checklist' : '#/', class: 'back' }, icon('back'), t('backToTrip')),
     el('header', { class: 'guide-head' },
       stamp(step.id, { number: index >= 0 ? index + 1 : null, done: finished, fresh: fresh === id }),
-      el('div', {}, el('h1', {}, soft(pick(step.title))), el('p', { class: 'guide-what' }, pick(g.what)))),
+      el('div', {}, el('h1', {}, pick(step.title)), el('p', { class: 'guide-what' }, pick(g.what)))),
     el('div', { class: 'guide-body' },
       el('div', { class: 'guide-main' },
         section('todo', 'todo', el('ol', { class: 'tasks' }, g.steps.map((s, i) => el('li', {},

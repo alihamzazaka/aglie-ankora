@@ -1,4 +1,8 @@
 // Small DOM helpers. Elements are built without innerHTML, so content is never parsed as HTML.
+// Soft hyphens show the browser where long German words may break on a narrow phone.
+const LONG_WORDS = [['Aufenthalts', 'genehmigung'], ['Kranken', 'versicherungs', 'karte'], ['Kranken', 'versicherung'], ['Staats', 'bürgerschaft'], ['Behörden', 'gang'], ['Wohn', 'geld'], ['Studierenden', 'sekretariat'], ['Fakultäts', 'sekretariat'], ['Immatrikulations', 'bestätigung']];
+const soften = (text) => LONG_WORDS.reduce((s, parts) => s.replaceAll(parts.join(''), parts.join('\u00AD')), text);
+
 export function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
   for (const [key, value] of Object.entries(attrs)) {
@@ -9,7 +13,7 @@ export function el(tag, attrs = {}, ...children) {
   }
   for (const child of children.flat(Infinity)) {
     if (child === null || child === undefined || child === false || child === '') continue;
-    node.append(child);
+    node.append(typeof child === 'string' ? soften(child) : child);
   }
   return node;
 }
