@@ -1,107 +1,149 @@
-// Drives headless Chrome over the DevTools protocol to walk through the Sprint 1 flow on a phone-sized screen.
+// Walks through the app in headless Chrome (DevTools protocol, no dependencies) and saves screenshots.
+// Usage: node scripts/browser-check.js <chrome path> <base url> <screenshot folder>
 import { spawn } from 'node:child_process';
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const [chromePath, baseUrl, outDir] = process.argv.slice(2);
 mkdirSync(outDir, { recursive: true });
-const port = 9333;
-const profileDir = join(process.env.TEMP || '.', `ankora-smoke-${Date.now()}`);
-const chrome = spawn(chromePath, [
-  '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${profileDir}`,
-  '--no-first-run', '--disable-gpu', 'about:blank',
-], { stdio: 'ignore' });
-
+const port = 9300 + Math.floor(Math.random() * 600);
+const userData = join(tmpdir(), `ankora-check-${Date.now()}`);
+const chrome = spawn(chromePath, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${userData}`, '--no-first-run', 'about:blank'], { stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-let pages;
-for (let i = 0; i < 50; i++) {
-  try { pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(); if (pages.length) break; } catch {}
+
+let page;
+for (let i = 0; i < 60 && !page; i += 1) {
+  try { page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((p) => p.type === 'page'); } catch { /* not ready yet */ }
   await sleep(200);
 }
-const page = pages.find((p) => p.type === 'page');
 const ws = new WebSocket(page.webSocketDebuggerUrl);
 await new Promise((r) => ws.addEventListener('open', r));
-let id = 0; const pending = new Map(); const errors = [];
-ws.addEventListener('message', (e) => {
-  const msg = JSON.parse(e.data);
-  if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
-  if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description || 'exception');
+let id = 0;
+const pending = new Map(), errors = [];
+ws.addEventListener('message', ({ data }) => {
+  const msg = JSON.parse(data);
+  if (pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); }
+  if (msg.method === 'Runtime.exceptionThrown') errors.push(msg.params.exceptionDetails.exception?.description || msg.params.exceptionDetails.text);
   if (msg.method === 'Runtime.consoleAPICalled' && msg.params.type === 'error') errors.push(JSON.stringify(msg.params.args));
 });
-const send = (method, params = {}) => new Promise((r) => { const n = ++id; pending.set(n, r); ws.send(JSON.stringify({ id: n, method, params })); });
-const evaluate = async (expr) => (await send('Runtime.evaluate', { expression: expr, returnByValue: true, awaitPromise: true })).result?.result?.value;
-
-await send('Runtime.enable'); await send('Page.enable');
-await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 780, deviceScaleFactor: 2, mobile: true });
-
-async function shot(name) {
-  await sleep(300);
-  const { result } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
+const send = (method, params = {}) => new Promise((r) => { id += 1; pending.set(id, r); ws.send(JSON.stringify({ id, method, params })); });
+const run = async (expression) => {
+  const { result } = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+  if (result.exceptionDetails) errors.push(`check failed: ${expression}\n${result.exceptionDetails.exception?.description}`);
+  return result.result?.value;
+};
+const size = (width, height) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: width < 500 ? 2 : 1, mobile: width < 500 });
+const go = async (hash, wait = 900) => { await run(`location.hash = '${hash}'`); await sleep(wait); };
+const click = async (selector, wait = 450) => { await run(`document.querySelector('${selector}').click()`); await sleep(wait); };
+const shot = async (name, full = false) => {
+  if (full) { await size(360, await run('document.documentElement.scrollHeight')); await sleep(1800); }
+  const { result } = await send('Page.captureScreenshot', { format: 'png' });
+  if (full) await size(360, 780);
   writeFileSync(join(outDir, `${name}.png`), Buffer.from(result.data, 'base64'));
-}
-const go = async (hash) => { await evaluate(`location.hash = '${hash}'`); await sleep(300); };
-const noSideScroll = () => evaluate('document.documentElement.scrollWidth <= window.innerWidth');
+};
 const results = [];
 const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
+const fits = () => run('document.documentElement.scrollWidth <= innerWidth');
+const titles = () => run(`[...document.querySelectorAll('.step-title')].map((e) => e.textContent)`);
 
-await send('Page.navigate', { url: `${baseUrl}/#/` }); await sleep(1200);
-await evaluate('localStorage.clear()'); await send('Page.reload'); await sleep(1000);
-check('home shows Start button', (await evaluate(`document.querySelector('a.button')?.textContent`)) === 'Start');
-check('home: no sideways scrolling at 360 px', await noSideScroll());
-await shot('01-home');
+await send('Runtime.enable');
+await send('Page.enable');
+await size(1440, 900);
+await send('Page.navigate', { url: `${baseUrl}/#/` });
+await sleep(1500);
+check('Italian is the default language', await run(`document.documentElement.lang === 'it' && /tappa/.test(document.querySelector('h1').textContent)`));
+await shot('01-home-desktop');
+const before = await run(`document.querySelector('.cabin').getAttribute('transform')`);
+await sleep(6500);
+check('the cable car moves on the home page', before !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
+await shot('01-home-desktop-dusk');
 
-await go('#/profile');
-await evaluate(`document.querySelector('form button[type=submit]').click()`); await sleep(300);
-check('empty form shows 4 field errors and is not submitted',
-  (await evaluate(`document.querySelectorAll('.error').length`)) === 4 && (await evaluate('location.hash')) === '#/profile');
-check('profile form asks no name or passport number',
-  (await evaluate(`[...document.querySelectorAll('input')].every(i => ['citizenship','programme','longStay','arrivalDate'].includes(i.name))`)));
-await shot('02-profile-validation');
+await size(360, 780); await sleep(500);
+await shot('02-home-phone');
+check('home fits 360 px', await fits());
+check('home text stays above the mountains', await run(`document.querySelector('.home-copy').getBoundingClientRect().bottom <= document.querySelector('.scene svg').getBoundingClientRect().top + 38`));
+await click('#start-non-eu', 900);
+check('choosing on the home page answers question 1', await run(`document.querySelector('[name=programme]') !== null`));
+await click('#wizard-next');
+check('a missing answer shows an error and does not continue', await run(`document.querySelector('#error') !== null && document.querySelector('[name=programme]') !== null`));
+await shot('03-question-error-phone');
+await click('[name=programme][value=degree]', 100); await click('#wizard-next', 700);
+await click('[name=longStay][value=true]', 100); await click('#wizard-next', 700);
+check('the questions fit 360 px', await fits());
+check('no name or passport number is asked', await run(`[...document.querySelectorAll('main input')].every((i) => ['citizenship', 'programme', 'longStay', 'arrivalDate'].includes(i.name))`));
+// Arrived yesterday, so the permit countdown is running whatever the day of the check.
+await run(`{ const d = new Date(Date.now() - 864e5); document.querySelector('#arrivalDate').value = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }`);
+await click('#wizard-next', 2600);
+const all = await titles();
+check(`non-EU degree journey has 9 stops (${all.length})`, all.length === 9 && /codice fiscale/.test(all[0]));
+await size(1440, 900); await sleep(300);
+check('tick buttons line up', await run(`new Set([...document.querySelectorAll('.tick')].map((e) => Math.round(e.getBoundingClientRect().left))).size === 1`));
+await size(360, 780); await sleep(300);
+check('journey fits 360 px', await fits());
+await shot('04-journey-phone', true);
+check('tap targets are at least 44 px', await run(`[...document.querySelectorAll('.tick, .nav a, .nav button')].every((e) => e.getBoundingClientRect().height >= 44)`));
 
-await evaluate(`
-  document.querySelector('input[name=citizenship][value=non-eu]').click();
-  document.querySelector('input[name=programme][value=degree]').click();
-  document.querySelector('input[name=longStay][value=yes]').click();
-  document.querySelector('#arrivalDate').value = '2027-02-20';
-  document.querySelector('form button[type=submit]').click();`);
-await sleep(500);
-const nonEu = await evaluate(`[...document.querySelectorAll('.step-title')].map(e => e.textContent)`);
-check(`non-EU >90 days checklist: ${JSON.stringify(nonEu)}`,
-  (await evaluate('location.hash')) === '#/checklist' && nonEu.length === 2 && /tax code/.test(nonEu[0]) && /residence permit/.test(nonEu[1]));
-check('checklist: no sideways scrolling at 360 px', await noSideScroll());
-await shot('03-checklist-non-eu');
+await click('#tick-codice-fiscale'); await click('#tick-health-non-eu', 1900);
+check('ticking two stops updates the progress', await run(`document.querySelector('.trip-progress').textContent === '2 di 6 tappe'`));
+check('the cabin climbs with progress', await run(`Math.abs(parseFloat(document.querySelector('.scene').style.getPropertyValue('--dusk')) - 1 / 3) < 0.01`));
+check('keyboard focus stays on the button after ticking', await run(`(() => { const b = document.querySelector('#tick-enrolment'); b.focus(); b.click(); const same = document.activeElement.id === 'tick-enrolment'; document.querySelector('#tick-enrolment').click(); return same; })()`));
+await size(1440, 900); await run('scrollTo(0, 0)'); await sleep(1600);
+await shot('05-journey-desktop');
 
-await evaluate(`document.querySelectorAll('.step-link')[1].click()`); await sleep(400);
-const headings = await evaluate(`[...document.querySelectorAll('.guide-section h2')].map(e => e.textContent)`);
-check(`guide sections in fixed order: ${headings.join(' > ')}`,
-  headings.join('|') === 'What it is|Who needs it|Where to go|Steps|Documents to bring|Cost|How long it takes|Official sources');
-check('guide source links open in a new tab',
-  await evaluate(`[...document.querySelectorAll('.guide-section a[href^=http]')].every(a => a.target === '_blank')`));
-check('guide shows "Guidance only, not legal advice"', await evaluate(`document.body.innerText.includes('Guidance only, not legal advice')`));
-check('guide: no sideways scrolling at 360 px', await noSideScroll());
-await shot('04-guide-permesso');
-await evaluate(`document.querySelector('a[href="#/checklist"]').click()`); await sleep(300);
-check('back link returns to the checklist', (await evaluate('location.hash')) === '#/checklist');
+await go('#/step/permesso-di-soggiorno');
+check('guide adds up the permit cost to 116,46 €', await run(`/116,46/.test(document.querySelector('.sum').textContent)`));
+check('external links open safely in a new tab', await run(`[...document.querySelectorAll('main a[href^=http]')].every((a) => a.target === '_blank' && a.rel.includes('noopener'))`));
+await click('#sub-0'); await click('#doc-passport');
+await shot('06-guide-desktop');
+await size(360, 780); await sleep(300);
+check('guide fits 360 px', await fits());
+await shot('06-guide-phone', true);
 
-await go('#/profile');
-check('edit form is pre-filled with saved answers', await evaluate(`document.querySelector('input[name=citizenship][value=non-eu]').checked`));
-await evaluate(`document.querySelector('input[name=longStay][value=no]').click(); document.querySelector('form button[type=submit]').click();`);
-await sleep(400);
-const shortStay = await evaluate(`[...document.querySelectorAll('.step-title')].map(e => e.textContent)`);
-check(`non-EU <=90 days checklist: ${JSON.stringify(shortStay)}`, shortStay.length === 2 && /Declare your presence/.test(shortStay[1]));
+await go('#/documents');
+check('a document ticked in a guide is ticked in the folder', await run(`document.querySelector('#doc-passport').checked`));
+check('documents fit 360 px', await fits());
+await shot('07-documents-phone');
+await go('#/help/bz');
+check('help fits 360 px', await fits());
+await shot('08-help-phone');
 
-await go('#/profile');
-await evaluate(`document.querySelector('input[name=citizenship][value=eu]').click(); document.querySelector('form button[type=submit]').click();`);
-await sleep(400);
-const eu = await evaluate(`[...document.querySelectorAll('.step-title')].map(e => e.textContent)`);
-check(`EU checklist updates after editing answers: ${JSON.stringify(eu)}`, eu.length === 1 && /tax code/.test(eu[0]));
-await shot('05-checklist-eu');
+for (const [lang, word] of [['de', 'Etappen'], ['en', 'journey'], ['it', 'percorso']]) {
+  await go('#/checklist', 700);
+  await click(`#lang-${lang}`);
+  check(`${lang}: text and page language change`, await run(`document.documentElement.lang === '${lang}' && document.querySelector('h1').textContent.includes('${word}')`));
+  for (const hash of ['#/checklist', '#/step/questura', '#/step/enrolment', '#/documents', '#/help/bx', '#/profile']) {
+    await go(hash, 450);
+    if (!await fits()) check(`${lang}: ${hash} fits 360 px`, false);
+  }
+}
+await click('#lang-de'); await size(1440, 900); await go('#/checklist', 1900); await shot('09-journey-german');
+await click('#open-search');
+await run(`{ const q = document.querySelector('#query'); q.value = 'wohn'; q.dispatchEvent(new Event('input')); }`); await sleep(500);
+check('search finds guides in German', await run(`document.querySelectorAll('#search li').length >= 2`));
+await shot('10-search');
+await run(`document.querySelector('#search').close()`);
+await send('Page.reload'); await sleep(1200);
+check('language and progress survive a reload', await run(`document.documentElement.lang === 'de' && document.querySelectorAll('.stop.is-done').length >= 2`));
 
-await send('Page.reload'); await sleep(800);
-check('answers are kept after reload', (await evaluate(`document.querySelectorAll('.step-title').length`)) === 1);
+await run(`document.querySelectorAll('.tick[aria-pressed=false]').length`);
+for (const step of ['permesso-di-soggiorno', 'enrolment', 'questura', 'residence-non-eu']) await click(`#tick-${step}`, 150);
+await sleep(1900);
+check('finishing every required stop reaches the top', await run(`document.querySelector('.trip-hero.is-complete') !== null`));
+await click('#lang-it'); await sleep(300); await shot('11-complete');
 
-check(`no JavaScript errors in the console (${errors.length})`, errors.length === 0);
+await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+await go('#/', 600);
+const still = await run(`document.querySelector('.cabin').getAttribute('transform')`); await sleep(900);
+check('reduced motion stops the cable car', still === await run(`document.querySelector('.cabin').getAttribute('transform')`));
+await click('#delete-data', 100); await click('.confirm .danger', 500);
+check('deleting data clears answers and progress, keeps the language', await run(`localStorage.length === 1 && localStorage.getItem('ankora.lang') === 'it'`));
+check(`no JavaScript errors (${errors.length})`, errors.length === 0);
+
 console.log(results.join('\n'));
 if (errors.length) console.log(errors.join('\n'));
-ws.close(); chrome.kill();
+ws.close();
+chrome.kill();
+await sleep(500);
+try { rmSync(userData, { recursive: true, force: true }); } catch { /* Windows may still hold the folder */ }
 process.exit(results.some((r) => r.startsWith('FAIL')) ? 1 : 0);

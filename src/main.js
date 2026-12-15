@@ -1,194 +1,478 @@
 import { steps } from '../content/steps.js';
-import { buildChecklist, PHASE_LABEL } from './checklist.js';
-import { loadProfile, saveProfile, validateProfile, profileFromForm } from './profile.js';
+import { documents } from '../content/documents.js';
+import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/places.js';
+import { buildChecklist, PHASES } from './checklist.js';
+import { loadProfile, saveProfile } from './profile.js';
+import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from './store.js';
+import { dueInfo, todayIso } from './deadlines.js';
+import { toIcs } from './calendar.js';
+import { buildIndex, search } from './search.js';
+import { LANGUAGES, loadLanguage, saveLanguage, translator } from './i18n.js';
+import { createScene } from './scene.js';
+import { el, icon } from './dom.js';
 
 const app = document.getElementById('app');
+let tr = translator(loadLanguage(localStorage));
+const t = (...args) => tr.t(...args);
+const pick = (text) => tr.pick(text);
+let scene = null;
+let sceneKey = '';
 
-// Small DOM helper: builds elements without innerHTML, so content is never parsed as HTML.
-function el(tag, attrs = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(attrs)) {
-    if (value === undefined || value === null || value === false) continue;
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else if (key === 'className') node.className = value;
-    else node.setAttribute(key, value === true ? '' : value);
+const getProfile = () => loadProfile(localStorage);
+const getProgress = () => loadProgress(localStorage);
+const getJourney = (profile) => buildChecklist(profile, steps);
+const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+
+// --- Rendering ---------------------------------------------------------------
+
+// Reuses the scene while the student stays on the same page, so the cabin glides instead of jumping.
+function useScene(key, options) {
+  if (sceneKey !== key) {
+    scene?.destroy();
+    scene = createScene(options);
+    sceneKey = key;
   }
-  for (const child of children.flat()) {
-    if (child === null || child === undefined || child === false) continue;
-    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
-  }
-  return node;
+  return scene;
 }
 
-function render(...nodes) {
-  app.replaceChildren(...nodes);
-  const heading = app.querySelector('h1');
-  if (heading) {
-    heading.setAttribute('tabindex', '-1');
-    heading.focus();
+function show(view, { page, enter = true, withScene = false }) {
+  if (!withScene) { scene?.destroy(); scene = null; sceneKey = ''; }
+  const focusId = document.activeElement?.id;
+  document.body.dataset.page = page;
+  app.className = enter ? 'enter' : '';
+  app.replaceChildren(...[view].flat());
+  renderChrome(page);
+  if (enter) {
+    window.scrollTo(0, 0);
+    const heading = app.querySelector('h1');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus({ preventScroll: true });
+  } else if (focusId) {
+    document.getElementById(focusId)?.focus({ preventScroll: true });
   }
-  window.scrollTo(0, 0);
 }
 
-const LABELS = {
-  citizenship: { eu: 'EU / EEA / Swiss citizen', 'non-eu': 'Non-EU citizen' },
-  programme: { degree: 'Degree programme', exchange: 'Exchange or visiting programme' },
-  longStay: { true: 'Staying more than 90 days', false: 'Staying 90 days or less' },
-};
+function renderChrome(page) {
+  document.documentElement.lang = tr.lang;
+  document.title = t('pageTitle');
+  document.getElementById('skip').textContent = t('skip');
+  const hasProfile = Boolean(getProfile());
 
-function formatDate(iso) {
-  const [y, m, d] = iso.split('-').map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString('en-GB', {
-    day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
-  });
-}
+  const link = (href, name, iconName, active) =>
+    el('a', { href, 'aria-current': active ? 'page' : null }, icon(iconName), el('span', {}, name));
+  document.getElementById('nav').replaceChildren(
+    ...(hasProfile ? [
+      link('#/checklist', t('navTrip'), 'trip', page === 'checklist' || page === 'step'),
+      link('#/documents', t('navDocuments'), 'folder', page === 'documents'),
+    ] : []),
+    link('#/help', t('navHelp'), 'help', page === 'help'),
+    el('button', { type: 'button', id: 'open-search', onclick: openSearch }, icon('search'), el('span', {}, t('navSearch'))),
+  );
 
-// --- Views -----------------------------------------------------------------
+  const names = { it: 'Italiano', de: 'Deutsch', en: 'English' };
+  const languages = document.getElementById('languages');
+  languages.setAttribute('aria-label', t('language'));
+  languages.replaceChildren(...LANGUAGES.map((lang) => el('button', {
+    type: 'button', id: `lang-${lang}`, lang, 'aria-pressed': String(lang === tr.lang), 'aria-label': names[lang], title: names[lang],
+    onclick: () => {
+      saveLanguage(localStorage, lang);
+      tr = translator(lang);
+      route({ enter: false });
+    },
+  }, lang.toUpperCase())));
 
-function homeView() {
-  const profile = loadProfile(localStorage);
-  render(
-    el('h1', {}, 'Welcome to Ankora'),
-    el('p', { className: 'lead' },
-      'Your arrival checklist for studying at unibz: the steps that apply to you, in the right order, with what to bring.'),
-    profile
-      ? el('p', {}, el('a', { href: '#/checklist', className: 'button' }, 'Continue to my checklist'))
-      : el('p', {}, el('a', { href: '#/profile', className: 'button' }, 'Start')),
-    el('p', { className: 'muted' }, 'Takes about one minute. We do not ask for your name or passport number.'),
+  const footer = document.getElementById('footer');
+  footer.replaceChildren(
+    el('p', {}, t('disclaimer')),
+    el('p', {}, t('privacy'), ' ', hasProfile
+      ? el('button', { type: 'button', class: 'link', id: 'delete-data', onclick: askDelete }, t('deleteData')) : null),
   );
 }
 
-function radioGroup(name, legend, options, current, error) {
-  const errorId = `${name}-error`;
-  return el('fieldset', { className: error ? 'field has-error' : 'field', 'aria-describedby': error ? errorId : null },
-    el('legend', {}, legend),
-    options.map(([value, label]) =>
-      el('label', { className: 'choice' },
-        el('input', { type: 'radio', name, value, checked: current === value }),
-        ' ', label)),
-    error ? el('p', { className: 'error', id: errorId }, error) : null,
-  );
+function askDelete(event) {
+  const button = event.currentTarget;
+  const cancel = el('button', { type: 'button', class: 'link', onclick: () => renderChrome(document.body.dataset.page) }, t('cancel'));
+  button.replaceWith(el('span', { class: 'confirm', role: 'group' }, el('strong', {}, t('deleteConfirm')), ' ',
+    el('button', { type: 'button', class: 'link danger', onclick: () => {
+      const { lang } = tr;
+      clearAll(localStorage);
+      saveLanguage(localStorage, lang);
+      if (location.hash === '#/') route(); else location.hash = '#/';
+    } }, t('deleteYes')), ' ', cancel));
+  cancel.focus();
 }
 
-function profileView(values = null, errors = {}) {
-  const saved = loadProfile(localStorage);
-  const v = values || (saved
-    ? { ...saved, longStay: saved.longStay ? 'yes' : 'no' }
-    : {});
+// --- Shared parts ------------------------------------------------------------
 
-  const form = el('form', { novalidate: true, onsubmit: onProfileSubmit },
-    radioGroup('citizenship', 'What is your citizenship?',
-      [['eu', LABELS.citizenship.eu], ['non-eu', LABELS.citizenship['non-eu']]], v.citizenship, errors.citizenship),
-    radioGroup('programme', 'What are you coming to study?',
-      [['degree', LABELS.programme.degree], ['exchange', LABELS.programme.exchange]], v.programme, errors.programme),
-    radioGroup('longStay', 'Will you stay in Italy for more than 90 days?',
-      [['yes', 'Yes, more than 90 days'], ['no', 'No, 90 days or less']], v.longStay, errors.longStay),
-    el('div', { className: errors.arrivalDate ? 'field has-error' : 'field' },
-      el('label', { for: 'arrivalDate', className: 'legend' }, 'When do you arrive (or when did you arrive) in Bolzano?'),
+// Step numbers look like the red-white-red trail markers painted on Alpine paths.
+const marker = (n, done) => el('span', { class: done ? 'marker is-done' : 'marker' }, done ? icon('check') : String(n));
+
+const external = (href, label, className = 'link-out') =>
+  el('a', { href, target: '_blank', rel: 'noopener noreferrer', class: className }, label, icon('external'), el('span', { class: 'sr' }, ` ${t('newTab')}`));
+
+function countdown(due) {
+  const n = Math.abs(due.daysLeft);
+  if (due.status === 'overdue') return t('overdue', n);
+  if (due.status === 'opens') return t('opensIn', n);
+  if (due.status === 'open') return t('openNow');
+  return t('daysLeft', n);
+}
+function dueDate(due) {
+  if (due.until) return t('fromTo', tr.shortDate(due.date), tr.shortDate(due.until));
+  return due.status === 'opens' || due.status === 'open' ? t('from', tr.date(due.date)) : t('by', tr.date(due.date));
+}
+const chip = (due) => el('span', { class: `chip chip-${due.status}` }, countdown(due));
+
+function update(change) {
+  saveProgress(localStorage, change(getProgress()));
+  route({ enter: false });
+}
+
+// --- Home --------------------------------------------------------------------
+
+function homeView({ enter }) {
+  const profile = getProfile();
+  const { root } = useScene('home', { loop: true, band: 280, drop: (w) => (w < 900 ? 0 : 195) });
+  const start = (citizenship) => { draft = { citizenship }; question = 1; location.hash = '#/profile'; };
+  show(el('div', { class: 'home', onpointermove: parallax },
+    root,
+    el('div', { class: 'home-copy' },
+      el('h1', {}, t('homeTitle')),
+      el('p', { class: 'lead' }, t('homeLead')),
+      profile
+        ? el('p', { class: 'home-actions' }, el('a', { href: '#/checklist', class: 'button', id: 'resume' }, t('resume'), icon('arrow')))
+        : el('div', { class: 'home-start', role: 'group', 'aria-labelledby': 'start-label' },
+          el('p', { id: 'start-label', class: 'question' }, t('homeQuestion')),
+          el('div', { class: 'home-actions' },
+            el('button', { type: 'button', class: 'button', id: 'start-non-eu', onclick: () => start('non-eu') }, t('nonEu')),
+            el('button', { type: 'button', class: 'button button-light', id: 'start-eu', onclick: () => start('eu') }, t('eu'))),
+          el('p', { class: 'small' }, t('homeNote'))))),
+  { page: 'home', enter, withScene: true });
+}
+
+function parallax(event) {
+  if (event.pointerType !== 'mouse') return;
+  event.currentTarget.style.setProperty('--px', (event.clientX / innerWidth - 0.5).toFixed(3));
+}
+
+// --- Profile: one question at a time -------------------------------------------
+
+let draft = null;
+let question = 0;
+
+const QUESTIONS = [
+  { field: 'citizenship', title: 'qCitizenship', options: [['eu', 'eu', 'euHint'], ['non-eu', 'nonEu', 'nonEuHint']] },
+  { field: 'programme', title: 'qProgramme', options: [['degree', 'degree', 'degreeHint'], ['exchange', 'exchange', 'exchangeHint']] },
+  { field: 'longStay', title: 'qLongStay', options: [[true, 'long', 'longHint'], [false, 'short', 'shortHint']] },
+  { field: 'arrivalDate', title: 'qArrival' },
+];
+
+function profileView({ enter, direction = 'forward', error = false } = {}) {
+  if (!draft) { draft = { ...getProfile() }; question = 0; }
+  const { field, title, options } = QUESTIONS[question];
+  const last = question === QUESTIONS.length - 1;
+
+  const move = (delta) => {
+    question += delta;
+    profileView({ enter: true, direction: delta > 0 ? 'forward' : 'backward' });
+  };
+  const submit = (event) => {
+    event?.preventDefault();
+    if (last) draft.arrivalDate = document.getElementById('arrivalDate').value || undefined;
+    if (draft[field] === undefined) {
+      profileView({ enter: false, error: true });
+      document.querySelector('.choice input, #arrivalDate')?.focus();
+      return;
+    }
+    if (!last) { move(1); return; }
+    saveProfile(localStorage, draft);
+    draft = null;
+    question = 0;
+    location.hash = '#/checklist';
+  };
+
+  const input = options
+    ? el('div', { class: 'choices' }, options.map(([value, label, hint]) => el('label', { class: 'choice' },
       el('input', {
-        type: 'date', id: 'arrivalDate', name: 'arrivalDate', value: v.arrivalDate || '',
-        'aria-describedby': errors.arrivalDate ? 'arrivalDate-error' : null,
+        type: 'radio', name: field, value: String(value), checked: draft[field] === value, 'aria-describedby': error ? 'error' : null,
+        onchange: () => { draft[field] = value; document.getElementById('error')?.remove(); },
       }),
-      errors.arrivalDate ? el('p', { className: 'error', id: 'arrivalDate-error' }, errors.arrivalDate) : null,
-    ),
-    el('button', { type: 'submit', className: 'button' }, saved ? 'Update my checklist' : 'Show my checklist'),
-  );
+      el('span', { class: 'choice-text' }, el('strong', {}, t(label)), el('span', {}, t(hint))),
+      el('span', { class: 'choice-mark' }, icon('check')))))
+    : el('div', { class: 'date-field' },
+      el('input', { type: 'date', id: 'arrivalDate', name: 'arrivalDate', value: draft.arrivalDate || '', onchange: (e) => { if (draft) draft.arrivalDate = e.target.value || undefined; }, 'aria-labelledby': 'question', 'aria-describedby': error ? 'hint error' : 'hint' }),
+      el('p', { id: 'hint', class: 'small' }, t('qArrivalHint')));
 
-  render(
-    el('p', {}, el('a', { href: '#/' }, '← Back')),
-    el('h1', {}, saved ? 'Edit your answers' : 'Tell us about your situation'),
-    el('p', { className: 'muted' }, 'Four questions. Ankora only shows the steps that apply to you.'),
-    Object.keys(errors).length
-      ? el('p', { className: 'error-summary', role: 'alert' }, 'Please answer all questions marked below.')
-      : null,
-    form,
-  );
+  show(el('form', { class: `wizard wizard-${direction}`, novalidate: true, onsubmit: submit },
+    el('div', { class: 'wizard-line', style: { '--at': question / (QUESTIONS.length - 1) }, 'aria-hidden': 'true' }, QUESTIONS.map((_, i) => el('i', { class: i <= question ? 'on' : '' })), el('b')),
+    el('p', { class: 'small' }, t('questionOf', question + 1, QUESTIONS.length)),
+    el('fieldset', {},
+      el('legend', {}, el('h1', { id: 'question' }, t(title))),
+      input,
+      error ? el('p', { class: 'error', id: 'error', role: 'alert' }, t(last ? 'errorDate' : 'errorChoice')) : null),
+    el('div', { class: 'wizard-actions' },
+      question > 0
+        ? el('button', { type: 'button', class: 'button button-quiet', id: 'wizard-back', onclick: () => move(-1) }, icon('back'), t('back'))
+        : el('a', { href: getProfile() ? '#/checklist' : '#/', class: 'button button-quiet' }, icon('back'), t('back')),
+      el('button', { type: 'submit', class: 'button', id: 'wizard-next' }, t(last ? 'showTrip' : 'next'), icon('arrow')))),
+  { page: 'profile', enter });
 }
 
-function onProfileSubmit(event) {
-  event.preventDefault();
-  const data = new FormData(event.target);
-  const values = Object.fromEntries(data.entries());
-  const profile = profileFromForm(values);
-  const { valid, errors } = validateProfile(profile);
-  if (!valid) {
-    profileView(values, errors);
-    return;
-  }
-  saveProfile(localStorage, profile);
-  location.hash = '#/checklist';
+// --- Journey -------------------------------------------------------------------
+
+function journeyView({ enter }) {
+  const profile = getProfile();
+  if (!profile) { location.replace('#/profile'); return; }
+  const progress = getProgress();
+  const list = getJourney(profile);
+  const today = todayIso();
+  const { done, total, ratio } = summary(list, progress);
+  const isDone = (s) => progress.done.includes(s.id);
+  const next = list.find((s) => !s.optional && !isDone(s));
+  const complete = !next;
+
+  const view = useScene(`trip-${total}`, { stops: total, progress: 0, drop: () => 60 });
+  requestAnimationFrame(() => requestAnimationFrame(() => view.setProgress(ratio)));
+
+  const dated = list.filter((s) => !isDone(s)).map((step) => ({ step, due: dueInfo(step, profile, today) }))
+    .filter(({ due }) => due && due.status !== 'open').sort((a, b) => a.due.date.localeCompare(b.due.date));
+  const nextDue = next && dueInfo(next, profile, today);
+  const total$ = costTotal(list);
+
+  const item = (step) => {
+    const due = isDone(step) ? null : dueInfo(step, profile, today);
+    const finished = isDone(step);
+    return el('li', { class: finished ? 'stop is-done' : step === next ? 'stop is-next' : 'stop', style: { '--i': list.indexOf(step) } },
+      marker(list.indexOf(step) + 1, finished),
+      el('a', { href: `#/step/${step.id}`, class: 'stop-link' },
+        el('strong', { class: 'step-title' }, pick(step.title)),
+        el('span', { class: 'stop-when' }, due ? dueDate(due) : pick(step.when))),
+      due ? chip(due) : null,
+      el('button', { type: 'button', class: 'tick', id: `tick-${step.id}`, 'aria-pressed': String(finished), 'aria-label': `${t(finished ? 'markUndone' : 'markDone')}: ${pick(step.title)}`,
+        onclick: () => update((p) => toggleDone(p, step.id)) }, icon('check')));
+  };
+  const phases = { 'before-arrival': 'phaseBefore', 'after-arrival': 'phaseAfter', settling: 'phaseSettling' };
+
+  show([
+    el('header', { class: complete ? 'trip-hero is-complete' : 'trip-hero' }, view.root,
+      el('div', { class: 'trip-copy' },
+        el('h1', {}, complete ? t('tripDone') : t('tripTitle')),
+        el('p', { class: 'trip-progress', role: 'status' }, complete ? t('tripDoneText') : t('progress', done, total)))),
+    el('div', { class: 'trip' },
+      el('div', { class: 'trip-main' },
+        PHASES.map((phase) => {
+          const group = list.filter((s) => s.phase === phase);
+          return group.length ? el('section', {}, el('h2', {}, t(phases[phase])), el('ol', { class: 'trail' }, group.map(item))) : null;
+        })),
+      el('aside', { class: 'trip-side' },
+        next ? el('section', { class: 'next' },
+          el('h2', {}, t('nextStop')),
+          el('p', { class: 'next-title' }, pick(next.title)),
+          el('p', {}, nextDue ? `${countdown(nextDue)}. ${dueDate(nextDue)}.` : `${pick(next.when)}.`),
+          el('a', { href: `#/step/${next.id}`, class: 'button button-light' }, t('openGuide'), icon('arrow'))) : null,
+        dated.length ? el('section', { class: 'dates' },
+          el('h2', {}, t('dates')),
+          el('ul', {}, dated.slice(0, 4).map(({ step, due }) => el('li', {},
+            el('a', { href: `#/step/${step.id}` }, due.label ? pick(due.label) : pick(step.title)),
+            el('span', {}, dueDate(due)), chip(due)))),
+          el('button', { type: 'button', class: 'button button-quiet', id: 'calendar', onclick: () => downloadCalendar(dated) }, icon('calendar'), t('calendar'))) : null,
+        profile.programme === 'exchange' ? el('p', { class: 'notice' }, t('exchangeNotice'), ' ', el('a', { href: `mailto:${EXCHANGE_EMAIL}` }, EXCHANGE_EMAIL)) : null,
+        el('p', { class: 'costs' }, t('costs'), el('strong', {}, total$ ? tr.money(total$) : t('noCosts'))),
+        el('p', { class: 'answers' },
+          [t(profile.citizenship === 'eu' ? 'eu' : 'nonEu'), t(profile.programme), t(profile.longStay ? 'long' : 'short'), `${t('arrival')} ${tr.date(profile.arrivalDate)}`].join(', '),
+          el('a', { href: '#/profile', id: 'edit' }, icon('edit'), t('editAnswers'))))),
+  ], { page: 'checklist', enter, withScene: true });
 }
 
-function checklistView() {
-  const profile = loadProfile(localStorage);
-  if (!profile) {
-    location.hash = '#/profile';
-    return;
-  }
-  const list = buildChecklist(profile, steps);
-  render(
-    el('h1', {}, 'Your arrival checklist'),
-    el('p', { className: 'profile-summary' },
-      `${LABELS.citizenship[profile.citizenship]} · ${LABELS.programme[profile.programme]} · ` +
-      `${LABELS.longStay[profile.longStay]} · Arrival ${formatDate(profile.arrivalDate)} `,
-      el('a', { href: '#/profile' }, 'Edit answers')),
-    el('ol', { className: 'checklist' },
-      list.map((step) =>
-        el('li', {},
-          el('a', { href: `#/step/${step.id}`, className: 'step-link' },
-            el('span', { className: `phase phase-${step.phase}` }, PHASE_LABEL[step.phase]),
-            el('span', { className: 'step-title' }, step.title),
-            el('span', { className: 'step-deadline' }, step.deadline))))),
-    el('p', { className: 'muted' },
-      'More steps (residence registration, health coverage, completing enrolment, bank and phone) are being added.'),
-  );
+function downloadCalendar(dated) {
+  const base = location.href.split('#')[0];
+  const ics = toIcs(dated.map(({ step, due }) => ({
+    id: step.id, date: due.date,
+    title: `Ankora: ${due.label ? pick(due.label) : pick(step.title)}`,
+    description: `${dueDate(due)}. ${pick(step.guide.where)}`,
+    url: `${base}#/step/${step.id}`,
+  })));
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const link = el('a', { href: url, download: 'ankora.ics' });
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function section(title, ...content) {
-  return el('section', { className: 'guide-section' }, el('h2', {}, title), ...content);
-}
+// --- Guide ---------------------------------------------------------------------
 
-function stepView(id) {
+function stepView({ enter }, id) {
   const step = steps.find((s) => s.id === id);
-  if (!step) {
-    render(el('h1', {}, 'Step not found'), el('p', {}, el('a', { href: '#/checklist' }, 'Back to my checklist')));
-    return;
-  }
+  if (!step) { notFoundView({ enter }); return; }
+  const profile = getProfile();
+  const progress = getProgress();
+  const list = profile ? getJourney(profile) : [];
+  const index = list.indexOf(step);
+  const following = index >= 0 ? list[index + 1] : null;
+  const due = profile ? dueInfo(step, profile, todayIso()) : null;
+  const finished = progress.done.includes(id);
+  const ticked = progress.sub[id] || [];
   const g = step.guide;
-  render(
-    el('p', {}, el('a', { href: '#/checklist' }, '← Back to my checklist')),
-    el('h1', {}, step.title),
-    el('p', { className: 'deadline-box' }, el('strong', {}, 'When: '), step.deadline),
-    section('What it is', el('p', {}, g.what)),
-    section('Who needs it', el('p', {}, g.who)),
-    section('Where to go', el('p', {}, g.where)),
-    section('Steps', el('ol', {}, g.steps.map((s) => el('li', {}, s)))),
-    section('Documents to bring', el('ul', {}, g.documents.map((d) => el('li', {}, d)))),
-    section('Cost', el('p', {}, g.cost)),
-    section('How long it takes', el('p', {}, g.time)),
-    g.note ? el('p', { className: 'note' }, el('strong', {}, 'Note: '), g.note) : null,
-    section('Official sources',
-      el('ul', {}, g.sources.map((s) =>
-        el('li', {}, el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer' }, s.label, ' ↗'))))),
-    el('p', { className: g.lastVerified ? 'verified' : 'unverified' },
-      g.lastVerified
-        ? `Last verified: ${formatDate(g.lastVerified)}`
-        : 'Draft: not yet verified by the Ankora team. Check the official sources.'),
-    el('p', { className: 'disclaimer' },
-      'Guidance only, not legal advice. Rules are set by public authorities and can change; the official sources above are authoritative.'),
-  );
+  const section = (title, name, ...content) => el('section', { class: `part part-${name}` }, el('h2', {}, t(title)), ...content);
+  const sum = g.costs.reduce((a, c) => a + c.amount, 0);
+
+  show(el('article', { class: 'guide' },
+    el('a', { href: profile ? '#/checklist' : '#/', class: 'back' }, icon('back'), t('backToTrip')),
+    el('header', { class: 'guide-head' },
+      index >= 0 ? marker(index + 1, finished) : null,
+      el('h1', {}, pick(step.title)),
+      el('p', { class: 'guide-what' }, pick(g.what))),
+    el('div', { class: 'guide-body' },
+      el('div', { class: 'guide-main' },
+        section('todo', 'todo', el('ol', { class: 'tasks' }, g.steps.map((s, i) => el('li', {},
+          el('label', {}, el('input', { type: 'checkbox', id: `sub-${i}`, checked: ticked.includes(i), onchange: () => update((p) => toggleSub(p, id, i)) }), el('span', {}, pick(s))))))),
+        g.actions.length ? el('p', { class: 'actions' }, g.actions.map((a, i) => external(pick(a.url), pick(a.label), i ? 'button button-quiet' : 'button'))) : null,
+        section('bring', 'bring', el('ul', { class: 'tasks' }, g.documents.map((d) => el('li', {},
+          el('label', {}, el('input', { type: 'checkbox', id: `doc-${d}`, checked: progress.docs.includes(d), onchange: () => update((p) => toggleDoc(p, d)) }), el('span', {}, pick(documents[d]))))))),
+        g.note ? el('p', { class: 'note' }, el('strong', {}, t('goodToKnow')), pick(g.note)) : null),
+      el('aside', { class: 'guide-side' },
+        el('section', { class: due ? `when when-${due.status}` : 'when' }, el('h2', {}, t('when')),
+          due ? [el('p', { class: 'when-count' }, countdown(due)), el('p', {}, due.label ? `${pick(due.label)}: ${dueDate(due)}` : dueDate(due)), due.status === 'overdue' ? el('p', {}, t('overdueHelp')) : null] : el('p', {}, pick(step.when))),
+        section('where', 'where', el('p', {}, pick(g.where))),
+        section('cost', 'cost',
+          g.costs.length ? el('dl', {}, g.costs.map((c) => el('div', {}, el('dt', {}, pick(c.label)), el('dd', {}, tr.money(c.amount)))),
+            g.costs.length > 1 ? el('div', { class: 'sum' }, el('dt', {}, t('total')), el('dd', {}, tr.money(sum))) : null) : null,
+          g.costNote ? el('p', {}, pick(g.costNote)) : null),
+        section('time', 'time', el('p', {}, pick(g.time))),
+        section('who', 'who', el('p', {}, pick(g.who))),
+        section('sources', 'sources', el('ul', {}, g.sources.map((s) => el('li', {}, external(pick(s.url), pick(s.label))))),
+          el('p', { class: 'small' }, g.lastVerified ? t('verified', tr.date(g.lastVerified)) : g.sourceRead ? t('unverified', tr.date(g.sourceRead)) : t('unverifiedNoDate'))))),
+    index >= 0 ? el('footer', { class: 'guide-foot' },
+      el('button', { type: 'button', id: 'toggle-done', class: finished ? 'button button-done' : 'button', 'aria-pressed': String(finished), onclick: () => update((p) => toggleDone(p, id)) }, icon('check'), t(finished ? 'markUndone' : 'markDone')),
+      following ? el('a', { href: `#/step/${following.id}`, class: 'next-link' }, el('span', { class: 'small' }, t('nextStep')), el('strong', {}, pick(following.title)), icon('arrow')) : null) : null),
+  { page: 'step', enter });
 }
 
-// --- Router ----------------------------------------------------------------
+// --- Documents -------------------------------------------------------------------
 
-function route() {
-  const hash = location.hash.replace(/^#/, '') || '/';
-  const [, page, param] = hash.split('/');
-  if (page === 'profile') profileView();
-  else if (page === 'checklist') checklistView();
-  else if (page === 'step' && param) stepView(decodeURIComponent(param));
-  else homeView();
+function documentsView({ enter }) {
+  const profile = getProfile();
+  if (!profile) { location.replace('#/profile'); return; }
+  const progress = getProgress();
+  const list = documentList(getJourney(profile));
+  const ready = list.filter((d) => progress.docs.includes(d.id)).length;
+  show(el('div', { class: 'page' },
+    el('h1', {}, t('documentsTitle')),
+    el('p', { class: 'lead' }, t('documentsLead')),
+    el('div', { class: 'folder-bar' },
+      el('div', { class: 'meter', style: { '--value': list.length ? ready / list.length : 0 }, 'aria-hidden': 'true' }),
+      el('p', { role: 'status' }, t('ready', ready, list.length)),
+      el('button', { type: 'button', class: 'button button-quiet', onclick: () => print() }, icon('print'), t('print'))),
+    el('ul', { class: 'tasks folder' }, list.map(({ id, neededFor }, i) => el('li', { style: { '--i': i } },
+      el('label', {}, el('input', { type: 'checkbox', id: `doc-${id}`, checked: progress.docs.includes(id), onchange: () => update((p) => toggleDoc(p, id)) }),
+        el('span', {}, el('strong', {}, pick(documents[id])))),
+      el('p', { class: 'small' }, `${t('neededFor')}: `, neededFor.map((s, k) => [k ? ', ' : '', el('a', { href: `#/step/${s.id}` }, pick(s.title))])))))),
+  { page: 'documents', enter });
 }
 
-window.addEventListener('hashchange', route);
+// --- Help ---------------------------------------------------------------------------
+
+function openState(hours, now = new Date()) {
+  const day = now.getDay() || 7;
+  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const current = hours.find(([d, from, to]) => d === day && time >= from && time < to);
+  if (current) return { open: true, text: t('closesAt', current[2]) };
+  const distance = ([d, from]) => { const ahead = (d - day + 7) % 7; return ahead === 0 && from <= time ? 7 : ahead; };
+  const upcoming = [...hours].sort((a, b) => distance(a) - distance(b) || a[1].localeCompare(b[1]))[0];
+  return { open: false, text: t('opensAt', tr.weekday(upcoming[0]), upcoming[1]) };
+}
+
+function helpView({ enter }, city = 'bz') {
+  const selected = cities[city] ? city : 'bz';
+  const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
+  show(el('div', { class: 'page' },
+    el('h1', {}, t('helpTitle')),
+    el('p', { class: 'lead' }, t('helpLead')),
+    el('p', { class: 'emergency' },
+      el('a', { href: 'tel:112', class: 'sos' }, '112'),
+      el('span', {}, el('strong', {}, t('emergencyText')), ' ', t('campusEmergency'), ': ', el('a', { href: tel(campusEmergency[selected]) }, campusEmergency[selected]))),
+    el('nav', { class: 'cities', 'aria-label': t('where') }, Object.entries(cities).map(([id, name]) =>
+      el('a', { href: `#/help/${id}`, id: `city-${id}`, 'aria-current': id === selected ? 'true' : null }, pick(name)))),
+    el('ul', { class: 'places' }, places.filter((p) => p.city === selected).map((p, i) => {
+      const state = openState(p.hours);
+      return el('li', { style: { '--i': i } },
+        el('div', {}, el('h2', {}, pick(p.name)), el('p', {}, pick(p.purpose)), el('p', { class: 'small' }, pick(p.address))),
+        el('p', { class: state.open ? 'hours is-open' : 'hours' }, el('strong', {}, t(state.open ? 'open' : 'closed')), state.text),
+        el('p', { class: 'place-links' },
+          external(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.map)}`, t('directions')),
+          p.phone ? el('a', { href: tel(p.phone) }, t('call'), ' ', p.phone) : null,
+          p.email ? el('a', { href: `mailto:${p.email}` }, p.email) : null,
+          p.book ? external(p.book, t('book')) : null));
+    })),
+    el('p', { class: 'small' }, t('holidayNote')),
+    el('section', { class: 'civis' }, el('h2', {}, t('civis')), el('p', {}, t('civisText')), external(`https://mycivis.civis.bz.it/${tr.lang}/Services/`, 'mycivis.civis.bz.it'))),
+  { page: 'help', enter });
+}
+
+function notFoundView({ enter }) {
+  show(el('div', { class: 'page' }, el('h1', {}, t('notFound')), el('p', { class: 'lead' }, t('notFoundText')),
+    el('p', {}, el('a', { href: getProfile() ? '#/checklist' : '#/', class: 'button' }, t('backToTrip')))), { page: 'missing', enter });
+}
+
+// --- Search ---------------------------------------------------------------------------
+
+const dialog = document.getElementById('search');
+
+function openSearch() {
+  if (dialog.open) return;
+  const index = buildIndex({ steps, documents, places }, tr.lang);
+  const types = { step: 'typeStep', place: 'typePlace', document: 'typeDocument' };
+  const status = el('p', { class: 'small', role: 'status' });
+  const results = el('ul', {});
+  const input = el('input', { type: 'search', id: 'query', 'aria-label': t('searchTitle'), placeholder: t('searchPlaceholder'), autocomplete: 'off', oninput: run });
+  function run() {
+    const q = input.value.trim();
+    const found = search(index, q).slice(0, 8);
+    status.textContent = !q ? '' : found.length ? t('searchResults', found.length) : t('searchEmpty', q);
+    results.replaceChildren(...found.map((r, i) => el('li', { style: { '--i': i } }, el('a', { href: r.href, onclick: () => dialog.close() },
+      el('span', { class: 'small' }, t(types[r.type])), el('strong', {}, r.title), r.detail ? el('span', { class: 'small' }, r.detail) : null))));
+  }
+  dialog.setAttribute('aria-label', t('searchTitle'));
+  dialog.replaceChildren(
+    el('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); results.querySelector('a')?.click(); } }, icon('search'), input,
+      el('button', { type: 'button', class: 'icon-button', 'aria-label': t('close'), onclick: () => dialog.close() }, icon('close'))),
+    status, results);
+  dialog.showModal();
+  input.focus();
+}
+dialog.addEventListener('click', (event) => { if (event.target === dialog) dialog.close(); });
+document.addEventListener('keydown', (event) => {
+  const typing = event.target.closest?.('input, textarea, select');
+  if ((event.key === 'k' && (event.ctrlKey || event.metaKey)) || (event.key === '/' && !typing)) {
+    event.preventDefault();
+    openSearch();
+  }
+});
+
+// --- Router ---------------------------------------------------------------------------
+
+function route({ enter = true } = {}) {
+  const [, page = '', param] = location.hash.replace(/^#/, '').split('/');
+  if (page !== 'profile') { draft = null; question = 0; }
+  if (page === '') homeView({ enter });
+  else if (page === 'profile') profileView({ enter });
+  else if (page === 'checklist') journeyView({ enter });
+  else if (page === 'step') stepView({ enter }, param);
+  else if (page === 'documents') documentsView({ enter });
+  else if (page === 'help') helpView({ enter }, param);
+  else notFoundView({ enter });
+}
+
+// The app uses the address hash for pages, so the skip link moves focus instead of changing it.
+document.getElementById('skip').addEventListener('click', (event) => { event.preventDefault(); app.focus(); });
+
+window.addEventListener('hashchange', () => {
+  if (dialog.open) dialog.close();
+  // Cross-fades between pages where the browser supports it.
+  if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // The browser may skip the fade, for example while the window is resized. The page still changes.
+    document.startViewTransition(() => route()).ready.catch(() => {});
+  } else route();
+});
 route();

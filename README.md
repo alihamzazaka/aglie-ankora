@@ -6,6 +6,17 @@ Team Newbies, Agile Processes and Practices, 2026.
 A student answers four questions (citizenship, programme, length of stay, arrival date) and gets the
 arrival procedures that apply to them, in the right order, each with a step-by-step guide and its official sources.
 
+## What it does
+
+- Interface and guides in Italian (default), German and English.
+- Eleven guides, with deadlines counted from the arrival date (Italian public holidays included).
+- Progress on a cable car that climbs towards the Catinaccio/Rosengarten as steps are finished.
+- One list of every document to prepare, which can be printed.
+- Deadlines exported to a calendar, costs added up, search, and offices with opening hours and directions.
+- Answers stay in the browser: no account, no tracking, and one button deletes everything.
+
+The animation stops for anyone who has asked their device for reduced motion.
+
 ## Run it locally
 
 Requires Node.js 22 or newer. There are no dependencies to install.
@@ -16,8 +27,8 @@ npm test         # runs the automated tests
 npm run check    # checks every JavaScript file parses
 npm run build    # copies the site into _site/ (used by the deployment)
 
-# Browser walkthrough at 360 px with headless Chrome (app must be running):
-node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome.exe" http://127.0.0.1:8080 docs/evidence/sprint-1
+# Browser walkthrough (phone and desktop) with headless Chrome (app must be running):
+node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome.exe" http://127.0.0.1:8080 docs/evidence/sprint-2
 ```
 
 ## Project layout
@@ -27,7 +38,13 @@ node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome
 | `index.html`, `src/main.js`, `src/styles.css` | The user interface (plain JavaScript modules, no framework) |
 | `src/profile.js` | Profile questions, validation and storage in the browser (PB-02) |
 | `src/checklist.js` | Which steps apply and in what order (PB-04) |
-| `content/steps.js` | Guide content only, no logic (PB-03); edit this to update a guide |
+| `src/deadlines.js`, `src/calendar.js` | Due dates, and the calendar file (PB-07, PB-18) |
+| `src/store.js` | Progress, documents, costs and deleting the data (PB-06, PB-10) |
+| `src/i18n.js` | Interface text in the three languages (PB-19) |
+| `src/search.js` | Search in guides and offices (PB-16) |
+| `src/scene.js` | The animated mountain scene |
+| `content/steps.js` | Guide content only, no logic (PB-03, PB-08); edit this to update a guide |
+| `content/documents.js`, `content/places.js` | Document names; offices and opening hours (PB-10, PB-17) |
 | `tests/` | Automated tests (Node's built-in test runner) |
 | `.github/workflows/ci.yml` | Checks and tests on every push; deploys `main` to GitHub Pages (PB-01) |
 
@@ -40,7 +57,7 @@ node scripts/browser-check.js "C:/Program Files/Google/Chrome/Application/chrome
 
 ## Updating a guide
 
-Edit the step in `content/steps.js`. Keep every section filled in, link at least one official `https` source,
+Edit the step in `content/steps.js`, in all three languages: `L(italian, german, english)`. Keep every section filled in, link at least one official `https` source,
 and set `lastVerified` (YYYY-MM-DD) once the content is checked. `npm test` checks the structure.
 
 Ankora gives guidance only, not legal advice.
