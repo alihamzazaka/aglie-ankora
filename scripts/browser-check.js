@@ -58,6 +58,11 @@ const before = await run(`document.querySelector('.cabin').getAttribute('transfo
 await sleep(6500);
 check('the cable car moves on the home page', before !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
 await shot('01-home-desktop-dusk');
+await click('#pause', 200);
+const paused = await run(`document.querySelector('.cabin').getAttribute('transform')`); await sleep(700);
+check('the animation can be paused', paused === await run(`document.querySelector('.cabin').getAttribute('transform')`));
+await click('#pause', 700);
+check('the animation can be resumed', paused !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
 
 await size(360, 780); await sleep(500);
 await shot('02-home-phone');

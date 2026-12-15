@@ -36,7 +36,7 @@ export function createScene({ stops = 0, progress = 0, loop = false, band = 0, d
   root.setAttribute('aria-hidden', 'true');
   root.innerHTML = '<div class="sky"></div><div class="sky sky-dusk"></div>';
 
-  let at = progress, cable, cabin, frame = 0, width = 0, stations = [];
+  let at = progress, cable, cabin, frame = 0, width = 0, stations = [], paused = false, elapsed = 0;
 
   function draw() {
     const box = root.getBoundingClientRect();
@@ -135,10 +135,13 @@ export function createScene({ stops = 0, progress = 0, loop = false, band = 0, d
   // Home page: up, a pause at the top while the rock glows, then back down.
   function travel() {
     if (reducedMotion()) { place(0.62); return; }
-    const begin = performance.now(), up = 11000, rest = 3500;
+    const up = 11000, rest = 3500;
+    let last = performance.now();
     const tick = (now) => {
       if (!root.isConnected) return;
-      const t = (now - begin) % ((up + rest) * 2);
+      if (!paused) elapsed += now - last;
+      last = now;
+      const t = elapsed % ((up + rest) * 2);
       place(t < up ? ease(t / up) : t < up + rest ? 1 : t < up * 2 + rest ? 1 - ease((t - up - rest) / up) : 0);
       frame = requestAnimationFrame(tick);
     };
@@ -151,6 +154,9 @@ export function createScene({ stops = 0, progress = 0, loop = false, band = 0, d
 
   return {
     root,
+    // WCAG 2.2.2: movement that keeps running can be paused.
+    isPaused: () => paused,
+    togglePause() { paused = !paused; root.classList.toggle('is-paused', paused); return paused; },
     setProgress: (value) => animate(value, 1400),
     destroy() { cancelAnimationFrame(frame); observer.disconnect(); },
   };

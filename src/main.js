@@ -132,10 +132,18 @@ function update(change) {
 
 function homeView({ enter }) {
   const profile = getProfile();
-  const { root } = useScene('home', { loop: true, band: 280, drop: (w) => (w < 900 ? 0 : 195) });
+  const view = useScene('home', { loop: true, band: 280, drop: (w) => (w < 900 ? 0 : 195) });
   const start = (citizenship) => { draft = { citizenship }; question = 1; location.hash = '#/profile'; };
+  const pause = el('button', { type: 'button', class: 'icon-button pause', id: 'pause', onclick: () => { view.togglePause(); label(); } });
+  const label = () => {
+    const text = t(view.isPaused() ? 'playScene' : 'pauseScene');
+    pause.setAttribute('aria-label', text);
+    pause.title = text;
+    pause.replaceChildren(icon(view.isPaused() ? 'play' : 'pause'));
+  };
+  label();
   show(el('div', { class: 'home', onpointermove: parallax },
-    root,
+    view.root,
     el('div', { class: 'home-copy' },
       el('h1', {}, t('homeTitle')),
       el('p', { class: 'lead' }, t('homeLead')),
@@ -146,7 +154,8 @@ function homeView({ enter }) {
           el('div', { class: 'home-actions' },
             el('button', { type: 'button', class: 'button', id: 'start-non-eu', onclick: () => start('non-eu') }, t('nonEu')),
             el('button', { type: 'button', class: 'button button-light', id: 'start-eu', onclick: () => start('eu') }, t('eu'))),
-          el('p', { class: 'small' }, t('homeNote'))))),
+          el('p', { class: 'small' }, t('homeNote')))),
+    pause),
   { page: 'home', enter, withScene: true });
 }
 

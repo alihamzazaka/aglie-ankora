@@ -26,6 +26,8 @@ const ICONS = {
   print: 'M7 9V4h10v5M7 18H5a1 1 0 01-1-1v-6a2 2 0 012-2h12a2 2 0 012 2v6a1 1 0 01-1 1h-2M7 15h10v5H7z',
   external: 'M9 6H6a1 1 0 00-1 1v11a1 1 0 001 1h11a1 1 0 001-1v-3M13 5h6v6M19 5l-9 9',
   edit: 'M5 19h3.500L19 8.500 15.500 5 5 15.500z',
+  pause: 'M8 5v14M16 5v14',
+  play: 'M7 5l12 7-12 7z',
   close: 'M6 6l12 12M18 6L6 18',
 };
 
