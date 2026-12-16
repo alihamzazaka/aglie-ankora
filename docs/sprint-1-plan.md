@@ -34,7 +34,7 @@ We kept 17 points because it is our first Sprint and our velocity is unknown.
 ## Where to find it
 
 - Stories and tasks: the [issues](https://github.com/alihamzazaka/aglie-ankora/issues?q=milestone%3A%22Sprint+1%22) in the Sprint 1 milestone.
-- Task board: [GitHub Projects](https://github.com/users/Mohamed7422/projects/3/views/1).
+- Task board: [GitHub Projects](https://github.com/users/alihamzazaka/projects/1/views/2).
 - Increment: tag `sprint-1`, live at https://alihamzazaka.github.io/aglie-ankora/; screenshots in [evidence/sprint-1](evidence/sprint-1).
 
 ## Note

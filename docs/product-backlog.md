@@ -2,7 +2,7 @@
 
 Ankora, Team Newbies. Source: Deliverable 2 (Product Vision and Initial Product Backlog).
 Each story is a GitHub issue with its acceptance criteria and the Definition of Done as a checklist.
-Task board: [GitHub Projects](https://github.com/users/Mohamed7422/projects/3/views/1).
+Task board: [GitHub Projects](https://github.com/users/alihamzazaka/projects/1/views/2).
 
 **Product Goal.** By the end of Sprint 3, a new international student can enter their situation and follow a
 personalised checklist for the six core arrival procedures, with deadlines, guides and reminders, without searching other websites.

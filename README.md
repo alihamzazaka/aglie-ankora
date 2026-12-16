@@ -13,7 +13,7 @@ https://alihamzazaka.github.io/aglie-ankora/sprint-2/ (Sprint 2, in progress).
 
 | What | Where |
 | --- | --- |
-| Task board | [GitHub Projects: Ankora - Agile Development](https://github.com/users/Mohamed7422/projects/3/views/1) |
+| Task board | [Ankora - Task board (Team Newbies)](https://github.com/users/alihamzazaka/projects/1/views/2): issues #1–#21 by status, with points. Mohamed's first board: [Ankora - Agile Development](https://github.com/users/Mohamed7422/projects/3/views/1) |
 | Product Backlog (19 stories, 65 points) | [docs/product-backlog.md](docs/product-backlog.md) and the [issues](https://github.com/alihamzazaka/aglie-ankora/issues) |
 | Sprint 1 plan and tasks | [docs/sprint-1-plan.md](docs/sprint-1-plan.md), [Sprint 1 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/1) |
 | Definition of Ready and Done | [docs/definition-of-done.md](docs/definition-of-done.md) |
