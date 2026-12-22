@@ -552,12 +552,15 @@ function openSearch() {
     const q = input.value.trim();
     const found = search(index, q).slice(0, 8);
     status.textContent = !q ? '' : found.length ? t('searchResults', found.length) : t('searchEmpty', q);
-    results.replaceChildren(...found.map((r, i) => el('li', { style: { '--i': i } }, el('a', { href: r.href, onclick: () => dialog.close() },
+    results.replaceChildren(...found.map((r, i) => el('li', { style: { '--i': i } }, el('a', { href: r.href, class: 'search-result', onclick: () => dialog.close() },
       el('span', { class: 'small' }, t(types[r.type])), el('strong', {}, r.title), r.detail ? el('span', { class: 'small' }, r.detail) : null))));
+    // PB-16: nothing found, so the student can tell us what is missing (form from PB-13).
+    // Only a click opens it: Enter in the search field opens the first real result, never the report form.
+    if (q && !found.length) results.replaceChildren(el('li', {}, external(reportUrl({ query: q, lang: tr.lang }), t('reportMissing'))));
   }
   dialog.setAttribute('aria-label', t('searchTitle'));
   dialog.replaceChildren(
-    el('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); results.querySelector('a')?.click(); } }, icon('search'), input,
+    el('form', { method: 'dialog', onsubmit: (e) => { e.preventDefault(); results.querySelector('a.search-result')?.click(); } }, icon('search'), input,
       el('button', { type: 'button', class: 'icon-button', 'aria-label': t('close'), onclick: () => dialog.close() }, icon('close'))),
     status, results);
   dialog.showModal();

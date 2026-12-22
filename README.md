@@ -89,7 +89,7 @@ No database, PHP or Node.js is needed on the server. Use HTTPS: offline mode onl
 ## Guide problem reports (PB-13)
 
 Every guide links to a [GitHub issue form](.github/ISSUE_TEMPLATE/guide-problem.yml) that is already filled in with the
-guide and the language. All reports are in
+guide and the language; an empty search offers the same form for missing information (PB-16). All reports are in
 [one list](https://github.com/alihamzazaka/aglie-ankora/issues?q=label%3A%22guide+problem%22). The second team member checks the
 report against the official sources, fixes the guide through a pull request, and closes the issue: that marks it resolved.
 Reporting needs a free GitHub account.
