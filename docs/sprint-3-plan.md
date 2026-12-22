@@ -20,7 +20,7 @@
 
 | Story | Pts | Pull request | Owner | Reviewer |
 | --- | --- | --- | --- | --- |
-| PB-08 Phone/SIM guide (carried over) | 5 | [#31](https://github.com/alihamzazaka/aglie-ankora/pull/31) | AbuBakar (research), Ali (build) | Mohammad (also checks the guides, #23) |
+| PB-08 Phone/SIM guide (carried over) | 5 | [#31](https://github.com/alihamzazaka/aglie-ankora/pull/31) | Ali (research and build); AbuBakar double-checks the facts in a phone shop | Mohammad (also checks the guides, #23) |
 | PB-13 Report a guide problem | 2 | [#32](https://github.com/alihamzazaka/aglie-ankora/pull/32) | Ali, AbuBakar (form wording) | Mohammad |
 | PB-16 Link from empty search (carried over) | 3 | [#33](https://github.com/alihamzazaka/aglie-ankora/pull/33) | Ali | Mohammad |
 | PB-14 Privacy page and delete my data | 2 | [#34](https://github.com/alihamzazaka/aglie-ankora/pull/34) | Ali | Mohammad |
