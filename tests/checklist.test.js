@@ -8,14 +8,14 @@ const profile = (citizenship, programme, longStay) => ({ citizenship, programme,
 
 // PB-04: the full journey for every profile combination (2 x 2 x 2 = 8).
 const expected = {
-  'eu|degree|true': ['codice-fiscale', 'housing', 'health-eu', 'enrolment', 'residence-eu', 'transport', 'bank'],
-  'eu|degree|false': ['codice-fiscale', 'housing', 'health-eu', 'enrolment', 'transport'],
-  'eu|exchange|true': ['codice-fiscale', 'health-eu', 'residence-eu', 'transport', 'bank'],
-  'eu|exchange|false': ['codice-fiscale', 'health-eu', 'transport'],
-  'non-eu|degree|true': ['codice-fiscale', 'housing', 'health-non-eu', 'permesso-di-soggiorno', 'enrolment', 'questura', 'residence-non-eu', 'transport', 'bank'],
-  'non-eu|degree|false': ['codice-fiscale', 'housing', 'declaration-of-presence', 'enrolment', 'transport'],
-  'non-eu|exchange|true': ['codice-fiscale', 'health-non-eu', 'permesso-di-soggiorno', 'questura', 'residence-non-eu', 'transport', 'bank'],
-  'non-eu|exchange|false': ['codice-fiscale', 'declaration-of-presence', 'transport'],
+  'eu|degree|true': ['codice-fiscale', 'housing', 'health-eu', 'phone', 'enrolment', 'residence-eu', 'transport', 'bank'],
+  'eu|degree|false': ['codice-fiscale', 'housing', 'health-eu', 'phone', 'enrolment', 'transport'],
+  'eu|exchange|true': ['codice-fiscale', 'health-eu', 'phone', 'residence-eu', 'transport', 'bank'],
+  'eu|exchange|false': ['codice-fiscale', 'health-eu', 'phone', 'transport'],
+  'non-eu|degree|true': ['codice-fiscale', 'housing', 'health-non-eu', 'phone', 'permesso-di-soggiorno', 'enrolment', 'questura', 'residence-non-eu', 'transport', 'bank'],
+  'non-eu|degree|false': ['codice-fiscale', 'housing', 'phone', 'declaration-of-presence', 'enrolment', 'transport'],
+  'non-eu|exchange|true': ['codice-fiscale', 'health-non-eu', 'phone', 'permesso-di-soggiorno', 'questura', 'residence-non-eu', 'transport', 'bank'],
+  'non-eu|exchange|false': ['codice-fiscale', 'phone', 'declaration-of-presence', 'transport'],
 };
 
 for (const [key, list] of Object.entries(expected)) {
