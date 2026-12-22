@@ -41,4 +41,4 @@ Checked by Mohammad in [#23](https://github.com/alihamzazaka/aglie-ankora/issues
 | Residence, non-EU (`residence-non-eu`) | | |
 | Public transport (`transport`) | | |
 | Bank account (`bank`) | | |
-| Phone / SIM | Not written yet ([#24](https://github.com/alihamzazaka/aglie-ankora/issues/24)) | |
+| Phone / SIM (`phone`), added in Sprint 3 ([#31](https://github.com/alihamzazaka/aglie-ankora/pull/31)); source: [Study in Italy](https://studyinitaly.esteri.it/Static/InformazioniSoggiorno) | | |

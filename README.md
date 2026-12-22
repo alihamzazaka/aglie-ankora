@@ -7,7 +7,8 @@ A student answers four questions (citizenship, programme, length of stay, arriva
 arrival procedures that apply to them, in the right order, each with a step-by-step guide and its official sources.
 
 Live demo: https://alihamzazaka.github.io/aglie-ankora/ (Sprint 1) and
-https://alihamzazaka.github.io/aglie-ankora/sprint-2/ (Sprint 2).
+https://alihamzazaka.github.io/aglie-ankora/sprint-2/ (Sprint 2) and
+https://alihamzazaka.github.io/aglie-ankora/sprint-3/ (Sprint 3 preview).
 
 ## What it does
 
@@ -31,9 +32,10 @@ The animation stops for anyone who has asked their device for reduced motion.
 | Product Backlog | [docs/product-backlog.md](docs/product-backlog.md) and the [issues](https://github.com/alihamzazaka/aglie-ankora/issues) |
 | Sprint 1 plan and tasks | [docs/sprint-1-plan.md](docs/sprint-1-plan.md), [Sprint 1 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/1) |
 | Sprint 2 plan, review and retrospective | [docs/sprint-2-plan.md](docs/sprint-2-plan.md), [docs/sprint-2-review.md](docs/sprint-2-review.md), [docs/sprint-2-retrospective.md](docs/sprint-2-retrospective.md), [Sprint 2 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/2) |
+| Sprint 3 plan, review and retrospective | [docs/sprint-3-plan.md](docs/sprint-3-plan.md), [docs/sprint-3-review.md](docs/sprint-3-review.md), [docs/sprint-3-retrospective.md](docs/sprint-3-retrospective.md), [Sprint 3 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/3) |
 | Definition of Ready and Done | [docs/definition-of-done.md](docs/definition-of-done.md) |
 | Guide check | [docs/guide-verification.md](docs/guide-verification.md) |
-| Evidence | [docs/evidence/sprint-1](docs/evidence/sprint-1), [docs/evidence/sprint-2](docs/evidence/sprint-2) |
+| Evidence | [docs/evidence/sprint-1](docs/evidence/sprint-1), [docs/evidence/sprint-2](docs/evidence/sprint-2), [docs/evidence/sprint-3](docs/evidence/sprint-3) |
 
 Team Newbies: Mohammad Hussien (Product Owner, Developer), Ali Hamza (Scrum Master, Developer) and
 AbuBakar (stakeholder feedback, testing and guide research; joined after Sprint 2).
