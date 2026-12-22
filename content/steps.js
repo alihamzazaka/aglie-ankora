@@ -104,7 +104,7 @@ export const steps = [
         'Con la TEAM hai diritto alle cure necessarie durante gli studi in Italia. Il costo viene addebitato al servizio sanitario del tuo Paese.',
         'Mit der EHIC haben Sie während des Studiums in Italien Anspruch auf notwendige Behandlungen. Die Kosten trägt der Gesundheitsdienst Ihres Landes.',
         'The EHIC entitles you to necessary treatment while you study in Italy. The cost is charged to the health service in your own country.'),
-      who: L('Cittadini UE e SEE.', 'Bürger*innen der EU und des EWR.', 'EU and EEA citizens.'),
+      who: L('Cittadini UE, SEE e svizzeri.', 'Bürger*innen der EU, des EWR und der Schweiz.', 'EU, EEA and Swiss citizens.'),
       where: L('Presso il servizio sanitario del tuo Paese.', 'Beim Gesundheitsdienst Ihres Landes.', 'From the health service in your own country.'),
       steps: [
         L('Verifica che la TEAM sia valida per tutto il soggiorno.', 'Prüfen Sie, ob die EHIC für den ganzen Aufenthalt gilt.', 'Check that your EHIC is valid for your whole stay.'),
@@ -292,7 +292,7 @@ export const steps = [
     when: L('Possibile dopo 4 mesi in Italia', 'Möglich nach 4 Monaten in Italien', 'Possible after 4 months in Italy'),
     guide: {
       what: L('Puoi iscriverti allo schedario della popolazione temporanea. Non devi rinunciare alla residenza nel tuo Paese.', 'Sie können sich in das Register der vorübergehend Wohnhaften eintragen. Ihren Wohnsitz im Heimatland müssen Sie nicht aufgeben.', 'You can join the register of temporary residents. You do not have to give up your residency at home.'),
-      who: L('Studenti UE che restano più di 90 giorni.', 'EU-Studierende, die länger als 90 Tage bleiben.', 'EU students staying more than 90 days.'),
+      who: L('Studenti UE, SEE e svizzeri che restano più di 90 giorni.', 'Studierende aus der EU, dem EWR und der Schweiz, die länger als 90 Tage bleiben.', 'EU, EEA and Swiss students staying more than 90 days.'),
       where: L('All’Anagrafe del Comune in cui abiti: Bolzano, Bressanone o Brunico.', 'Beim Meldeamt Ihrer Gemeinde: Bozen, Brixen oder Bruneck.', 'At the Registry Office where you live: Bolzano, Bressanone or Brunico.'),
       steps: [
         L('Leggi sul sito del Comune quali documenti servono.', 'Prüfen Sie auf der Website der Gemeinde, welche Unterlagen nötig sind.', 'Check on the municipality’s website which documents you need.'),

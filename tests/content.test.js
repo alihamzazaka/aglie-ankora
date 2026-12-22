@@ -51,3 +51,10 @@ test('documents and offices are translated, and opening hours are valid', () => 
     for (const [day, from, to] of p.hours) assert.ok(day >= 1 && day <= 6 && from < to, p.id);
   }
 });
+
+test('guides only for EU citizens say they also cover EEA and Swiss citizens', () => {
+  const words = { it: 'svizzer', de: 'schweiz', en: 'swiss' };
+  for (const s of steps.filter((x) => x.appliesTo.citizenship?.join() === 'eu')) {
+    for (const lang of LANGUAGES) assert.ok(s.guide.who[lang].toLowerCase().includes(words[lang]), `${s.id} (${lang})`);
+  }
+});
