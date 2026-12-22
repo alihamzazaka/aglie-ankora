@@ -24,3 +24,21 @@ the **deadline**, and that each **source link** opens and is official.
 
 Known open points: sources disagree on whether the 8 days are calendar or working days, and permit fees differ
 between sources. The declaration of presence has no Bolzano-specific source yet; ask the Questura or the unibz Welcome Office.
+
+## Guides added in Sprint 2 (PB-08)
+
+Checked by Mohammad in [#23](https://github.com/alihamzazaka/aglie-ankora/issues/23), using the same list as above
+(who, where, steps, documents, cost, deadline, sources). Fill in the last column and set `lastVerified` in `content/steps.js`.
+
+| Guide (`id` in `content/steps.js`) | Changes made | Checked by, date |
+| --- | --- | --- |
+| Housing (`housing`) | | |
+| Health, EU (`health-eu`) | | |
+| Health, non-EU (`health-non-eu`) | | |
+| unibz enrolment and Student Card (`enrolment`) | | |
+| Questura appointment (`questura`) | | |
+| Residence, EU (`residence-eu`) | | |
+| Residence, non-EU (`residence-non-eu`) | | |
+| Public transport (`transport`) | | |
+| Bank account (`bank`) | | |
+| Phone / SIM | Not written yet ([#24](https://github.com/alihamzazaka/aglie-ankora/issues/24)) | |
