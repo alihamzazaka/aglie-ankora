@@ -102,6 +102,7 @@ await click('#tick-codice-fiscale'); await click('#tick-health-non-eu', 1900);
 check('ticking two stops updates the progress', await run(`document.querySelector('.trip-progress').textContent === '2 di 6 tappe'`));
 check('the cabin climbs with progress', await run(`Math.abs(parseFloat(document.querySelector('.scene').style.getPropertyValue('--dusk')) - 1 / 3) < 0.01`));
 check('keyboard focus stays on the button after ticking', await run(`(() => { const b = document.querySelector('#tick-enrolment'); b.focus(); b.click(); const same = document.activeElement.id === 'tick-enrolment'; document.querySelector('#tick-enrolment').click(); return same; })()`));
+check('the checklist animation can be paused too', await run(`(() => { const b = document.querySelector('.trip-hero #pause'); if (!b) return false; b.click(); const ok = document.querySelector('.scene').classList.contains('is-paused') && getComputedStyle(document.querySelector('.cloud')).animationPlayState === 'paused'; b.click(); return ok; })()`));
 await size(1440, 900); await run('scrollTo(0, 0)'); await sleep(1600);
 await shot('05-journey-desktop');
 
@@ -120,6 +121,7 @@ check('documents fit 360 px', await fits());
 await shot('07-documents-phone');
 await go('#/help/bz');
 check('help fits 360 px', await fits());
+check('office hours show open or closed in Italian time', await run(`[...document.querySelectorAll('.places .hours')].every((e) => /Aperto ora|Chiuso ora/.test(e.textContent) && /\\d\\d:\\d\\d/.test(e.textContent))`));
 await shot('08-help-phone');
 await go('#/phrases');
 check('phrases fit 360 px', await fits());

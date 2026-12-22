@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from '../src/store.js';
-import { toIcs } from '../src/calendar.js';
+import { toIcs, calendarDates } from '../src/calendar.js';
 import { buildIndex, search } from '../src/search.js';
 import { messages, LANGUAGES, loadLanguage, saveLanguage, translator } from '../src/i18n.js';
 import { buildChecklist } from '../src/checklist.js';
@@ -83,4 +83,24 @@ test('dates and money follow the language', () => {
   assert.equal(translator('de').date('2027-02-28'), '28. Februar 2027');
   assert.equal(translator('en').money(116.46), '€116.46');
   assert.equal(translator('de').weekday(1), 'Montag');
+});
+
+test('a deadline window that has not opened yet exports both its opening and its closing date', () => {
+  assert.deepEqual(calendarDates({ date: '2027-01-11', until: '2027-01-22', status: 'opens' }),
+    [{ date: '2027-01-11', kind: 'opens' }, { date: '2027-01-22', kind: 'deadline' }]);
+  assert.deepEqual(calendarDates({ date: '2027-02-28', status: 'upcoming' }), [{ date: '2027-02-28', kind: 'deadline' }]);
+  const ics = toIcs([{ id: 'housing', date: '2027-01-11', title: 'a', description: '' }, { id: 'housing', date: '2027-01-22', title: 'b', description: '' }]);
+  assert.match(ics, /DTSTART;VALUE=DATE:20270122/);
+  assert.equal(new Set(ics.match(/^UID:.*$/gm)).size, 2);
+});
+
+test('search finds everything a guide shows, including who it is for and how long it takes', () => {
+  const index = buildIndex({ steps, documents, places }, 'en');
+  assert.equal(search(index, '15 km')[0]?.href, '#/step/housing');
+  assert.ok(search(index, 'first free appointment').some((r) => r.href === '#/step/codice-fiscale'));
+});
+
+test('the EU choice tells Swiss and EEA citizens that it applies to them', () => {
+  const words = { it: ['SEE', 'Svizzera'], de: ['EWR', 'Schweiz'], en: ['EEA', 'Switzerland'] };
+  for (const lang of LANGUAGES) for (const w of words[lang]) assert.ok(messages[lang].euHint.includes(w), `${lang}: ${w}`);
 });
