@@ -6,6 +6,9 @@ Team Newbies, Agile Processes and Practices, 2026.
 A student answers four questions (citizenship, programme, length of stay, arrival date) and gets the
 arrival procedures that apply to them, in the right order, each with a step-by-step guide and its official sources.
 
+Live demo: https://alihamzazaka.github.io/aglie-ankora/ (Sprint 1) and
+https://alihamzazaka.github.io/aglie-ankora/sprint-2/ (Sprint 2).
+
 ## What it does
 
 - Interface and guides in Italian (default), German and English.
@@ -19,6 +22,21 @@ arrival procedures that apply to them, in the right order, each with a step-by-s
 - Answers stay in the browser: no account, no tracking, and one button deletes everything.
 
 The animation stops for anyone who has asked their device for reduced motion.
+
+## Planning
+
+| What | Where |
+| --- | --- |
+| Task board | [Ankora - Task board (Team Newbies)](https://github.com/users/alihamzazaka/projects/1/views/2): every story and task by status, with points and owner. Mohamed's first board: [Ankora - Agile Development](https://github.com/users/Mohamed7422/projects/3/views/1) |
+| Product Backlog | [docs/product-backlog.md](docs/product-backlog.md) and the [issues](https://github.com/alihamzazaka/aglie-ankora/issues) |
+| Sprint 1 plan and tasks | [docs/sprint-1-plan.md](docs/sprint-1-plan.md), [Sprint 1 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/1) |
+| Sprint 2 plan, review and retrospective | [docs/sprint-2-plan.md](docs/sprint-2-plan.md), [docs/sprint-2-review.md](docs/sprint-2-review.md), [docs/sprint-2-retrospective.md](docs/sprint-2-retrospective.md), [Sprint 2 milestone](https://github.com/alihamzazaka/aglie-ankora/milestone/2) |
+| Definition of Ready and Done | [docs/definition-of-done.md](docs/definition-of-done.md) |
+| Guide check | [docs/guide-verification.md](docs/guide-verification.md) |
+| Evidence | [docs/evidence/sprint-1](docs/evidence/sprint-1), [docs/evidence/sprint-2](docs/evidence/sprint-2) |
+
+Team Newbies: Mohammad Hussien (Product Owner, Developer), Ali Hamza (Scrum Master, Developer) and
+AbuBakar (stakeholder feedback, testing and guide research; joined after Sprint 2).
 
 ## Run it locally
 
@@ -63,7 +81,8 @@ No database, PHP or Node.js is needed on the server. Use HTTPS: offline mode onl
 ## How we work
 
 - Branch from `main`, open a pull request, and have the other developer review it before merging.
-- `main` is protected: CI must pass before merging.
+  (Sprint 1 was committed straight to `main`; its review is tracked in an issue.)
+- CI must pass before merging.
 - Each pull request names the backlog item it implements (for example `PB-04`).
 - A guide's `lastVerified` date is set only after the second team member has checked it against its official sources.
 
