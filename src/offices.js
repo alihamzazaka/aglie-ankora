@@ -15,3 +15,19 @@ export function pinUrl(map) {
 }
 
 export const directionsUrl = (map) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(map)}`;
+
+// The whole week of an office, for planning a visit: [{ from, to, slots }], weekdays 1 (Monday) to 7.
+// Days in a row with the same hours become one range, e.g. Monday to Friday 08:00–20:00.
+export function weeklyHours(hours) {
+  const byDay = new Map();
+  for (const [day, open, close] of [...hours].sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))) {
+    byDay.set(day, [...(byDay.get(day) || []), `${open}–${close}`]);
+  }
+  const rows = [];
+  for (const [day, slots] of byDay) {
+    const last = rows.at(-1);
+    if (last && last.to === day - 1 && last.slots.join() === slots.join()) last.to = day;
+    else rows.push({ from: day, to: day, slots });
+  }
+  return rows;
+}

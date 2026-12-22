@@ -471,3 +471,7 @@ body[data-page="home"] .foot { margin-top: -40px; }
 [data-page="privacy"] .page ul { list-style: disc; padding-left: 1.4rem; margin: .5rem 0 1.25rem; }
 [data-page="privacy"] .page li { margin: .35rem 0; }
 [data-page="privacy"] .page p { margin: .9rem 0; }
+/* PB-17: the whole week, for planning a visit */
+.week { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--ink-soft); }
+.places .week li { display: contents; }
+.week li > span:first-child { font-weight: 650; color: var(--ink); }

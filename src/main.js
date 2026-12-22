@@ -2,7 +2,7 @@ import { steps } from '../content/steps.js';
 import { documents } from '../content/documents.js';
 import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/places.js';
 import { reportUrl } from './report.js';
-import { placesFor, pinUrl, directionsUrl } from './offices.js';
+import { placesFor, pinUrl, directionsUrl, weeklyHours } from './offices.js';
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED, hasSavedData } from './store.js';
@@ -513,7 +513,8 @@ const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
 
 // One office: address, opening hours now, directions, contacts, and a map pin on request (PB-17).
 function placeCard(p, i = 0, { heading = 'h2', showCity = false } = {}) {
-  const state = openState(p.hours);
+  const state = hoursText(p.hours);
+  const days = ({ from, to }) => (from === to ? tr.weekday(from) : `${tr.weekday(from)}–${tr.weekday(to)}`);
   const pin = pinUrl(p.map);
   const mapButton = pin ? el('button', { type: 'button', class: 'link', onclick: (event) => {
     event.currentTarget.replaceWith(el('iframe', { class: 'place-map', src: pin, title: `${t('map')}: ${pick(p.name)}`, loading: 'lazy' }));
@@ -521,6 +522,8 @@ function placeCard(p, i = 0, { heading = 'h2', showCity = false } = {}) {
   return el('li', { style: { '--i': i } },
     el('div', {}, el(heading, {}, pick(p.name), showCity ? ` · ${pick(cities[p.city])}` : ''), el('p', {}, pick(p.purpose)), el('p', { class: 'small' }, pick(p.address))),
     el('p', { class: state.open ? 'hours is-open' : 'hours' }, el('strong', {}, t(state.open ? 'open' : 'closed')), state.text),
+    el('ul', { class: 'week', 'aria-label': t('openingHours') }, weeklyHours(p.hours).map((row) =>
+      el('li', {}, el('span', {}, days(row)), el('span', {}, row.slots.join(', '))))),
     el('p', { class: 'place-links' },
       external(directionsUrl(p.map), t('directions')),
       mapButton,

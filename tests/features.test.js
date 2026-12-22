@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED } from '../src/store.js';
+import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED, hasSavedData } from '../src/store.js';
 import { saveProfile } from '../src/profile.js';
 import { toIcs, calendarDates } from '../src/calendar.js';
 import { buildIndex, search } from '../src/search.js';
