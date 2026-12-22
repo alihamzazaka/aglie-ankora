@@ -361,7 +361,10 @@ export const steps = [
     appliesTo: {},
     when: L('Nei primi giorni dopo l’arrivo', 'In den ersten Tagen nach der Ankunft', 'In your first days after arriving'),
     guide: {
-      what: L('Un numero italiano costa meno del roaming e può servire per le comunicazioni ufficiali, come gli SMS della Questura sul permesso di soggiorno.', 'Eine italienische Nummer ist günstiger als Roaming und kann für offizielle Mitteilungen nötig sein, etwa SMS der Quästur zur Aufenthaltsgenehmigung.', 'An Italian number costs less than roaming and may be needed for official messages, such as texts from the Questura about your residence permit.'),
+      what: L(
+        'Un numero italiano può servire per le comunicazioni ufficiali, come gli SMS della Questura sul permesso di soggiorno. Con una SIM di un Paese UE/SEE usi in Italia la tua tariffa di casa senza costi di roaming, entro i limiti di uso corretto: confrontala con le offerte italiane prima di comprare un’altra SIM. Da fuori UE, il roaming di solito costa di più.',
+        'Eine italienische Nummer kann für offizielle Mitteilungen nötig sein, etwa SMS der Quästur zur Aufenthaltsgenehmigung. Mit einer SIM aus einem EU-/EWR-Land nutzen Sie in Italien Ihren Heimattarif ohne Roaming-Gebühren, im Rahmen der fairen Nutzung: Vergleichen Sie ihn mit italienischen Angeboten, bevor Sie eine weitere SIM kaufen. Von außerhalb der EU ist Roaming meist teurer.',
+        'An Italian number may be needed for official messages, such as texts from the Questura about your residence permit. With a SIM from an EU/EEA country you can use your home plan in Italy without roaming charges, within fair-use limits: compare it with Italian offers before you buy another SIM. From outside the EU, roaming usually costs more.'),
       who: L('Consigliato a tutti.', 'Für alle empfohlen.', 'Recommended for everyone.'),
       where: L('Nei negozi degli operatori telefonici, dove scegli anche la tariffa. Le SIM si trovano anche nei supermercati e nelle tabaccherie.', 'In den Geschäften der Mobilfunkanbieter, wo Sie auch den Tarif wählen. SIM-Karten gibt es auch in Supermärkten und Tabakläden.', 'In mobile operator stores, where you also choose your plan. SIM cards are also sold in supermarkets and tobacco shops.'),
       steps: [
@@ -375,7 +378,8 @@ export const steps = [
       costNote: L('Dipende dall’operatore e dalla tariffa.', 'Hängt vom Anbieter und Tarif ab.', 'Depends on the operator and the plan.'),
       time: L('Dipende dall’operatore.', 'Hängt vom Anbieter ab.', 'Depends on the operator.'),
       actions: [],
-      sources: [{ label: L('Study in Italy (Ministero degli Esteri): informazioni per il soggiorno', 'Study in Italy (Außenministerium): Informationen zum Aufenthalt', 'Study in Italy (Ministry of Foreign Affairs): useful information for your stay'), url: same('https://studyinitaly.esteri.it/Static/InformazioniSoggiorno') }],
+      sources: [{ label: L('Study in Italy (Ministero degli Esteri): informazioni per il soggiorno', 'Study in Italy (Außenministerium): Informationen zum Aufenthalt', 'Study in Italy (Ministry of Foreign Affairs): useful information for your stay'), url: same('https://studyinitaly.esteri.it/Static/InformazioniSoggiorno') },
+        { label: L('Your Europe (UE): roaming', 'Your Europe (EU): Roaming', 'Your Europe (EU): mobile roaming costs'), url: L(...['it', 'de', 'en'].map((l) => `https://europa.eu/youreurope/citizens/consumers/internet-telecoms/mobile-roaming-costs/index_${l}.htm`)) }],
       sourceRead: '2026-12-22', lastVerified: null,
     },
   },
