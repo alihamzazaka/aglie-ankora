@@ -86,7 +86,7 @@ function renderChrome(page) {
   const footer = document.getElementById('footer');
   footer.replaceChildren(
     el('p', {}, t('disclaimer')),
-    el('p', {}, t('privacy'), ' ', el('a', { href: '#/privacy' }, t('privacyLink')), ' ', hasProfile
+    el('p', {}, t('privacy'), ' ', el('a', { href: '#/privacy' }, t('privacyLink')), hasProfile ? ' · ' : null, hasProfile
       ? el('button', { type: 'button', class: 'link', id: 'delete-data', onclick: askDelete }, t('deleteData')) : null),
   );
 }
