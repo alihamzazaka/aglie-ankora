@@ -1,6 +1,7 @@
 # Sprint 2 plan
 
-**Sprint period:** 19 November – 2 December 2026 (two weeks).
+**Sprint period:** 19 November – 2 December 2026 (two weeks). Sprint 1 ran 11–18 November; Sprint 3 runs 3–23 December.
+**Open items** from this Sprint (review in #30, guide checks #21 and #23, feedback #22) close by 23 December 2026.
 **Sprint Goal:** A new international student can see all their arrival steps, tick them off, see how many days are
 left for each deadline and which documents to prepare, in Italian, German or English.
 

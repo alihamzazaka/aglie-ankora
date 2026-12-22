@@ -19,11 +19,11 @@ No story is above 5 points. Velocity so far: Sprint 1, 0 points Done (17 impleme
 | PB-05 | Mobile-friendly step guide view | Must | 3 | In Review | Sprint 1 | [#5](https://github.com/alihamzazaka/aglie-ankora/issues/5) |
 | PB-06 | Progress tracking | Must | 2 | Done when PR [#30](https://github.com/alihamzazaka/aglie-ankora/pull/30) is approved | Sprint 2 | [#6](https://github.com/alihamzazaka/aglie-ankora/issues/6) |
 | PB-07 | Deadline warnings | Must | 3 | Done when PR #30 is approved | Sprint 2 | [#7](https://github.com/alihamzazaka/aglie-ankora/issues/7) |
-| PB-08 | Remaining procedure guides | Must | 5 | **Carried over:** phone guide and guide check missing | Sprint 2 → 3 | [#8](https://github.com/alihamzazaka/aglie-ankora/issues/8) |
+| PB-08 | Remaining procedure guides | Must | 5 | **Carried over:** phone guide and guide check missing; due 23 December | Sprint 2 → 3 | [#8](https://github.com/alihamzazaka/aglie-ankora/issues/8) |
 | PB-10 | Document checklist | Should | 3 | Done when PR #30 is approved | Sprint 2 | [#10](https://github.com/alihamzazaka/aglie-ankora/issues/10) |
 | PB-18 | Export deadlines to calendar (with a reminder 2 days before) | Could → Should | 2 | Done when PR #30 is approved | Sprint 2 | [#18](https://github.com/alihamzazaka/aglie-ankora/issues/18) |
 | PB-19 | Italian (and German) interface | Could → Must | 5 | Done when PR #30 is approved | Sprint 2 | [#19](https://github.com/alihamzazaka/aglie-ankora/issues/19) |
-| PB-16 | Search guides | Could | 3 | **Carried over:** empty result must link to PB-13 | Sprint 2 → 3 | [#16](https://github.com/alihamzazaka/aglie-ankora/issues/16) |
+| PB-16 | Search guides | Could | 3 | **Carried over:** empty result must link to PB-13; due 23 December | Sprint 2 → 3 | [#16](https://github.com/alihamzazaka/aglie-ankora/issues/16) |
 | PB-13 | Report a guide problem (GitHub issue form, no backend) | Should | 2 | Todo | Sprint 3 | [#13](https://github.com/alihamzazaka/aglie-ankora/issues/13) |
 | PB-14 | Delete my data (browser data; no account) | Should | 2 | Todo (button exists, to verify) | Sprint 3 | [#14](https://github.com/alihamzazaka/aglie-ankora/issues/14) |
 | PB-15 | Anonymous guide usefulness metrics | Should | 3 | Todo | Sprint 3 | [#15](https://github.com/alihamzazaka/aglie-ankora/issues/15) |
@@ -34,6 +34,8 @@ No story is above 5 points. Velocity so far: Sprint 1, 0 points Done (17 impleme
 | PB-09 | Account registration and login | Won't (this release) | 5 | Dropped at Sprint 2 Planning | Later | [#9](https://github.com/alihamzazaka/aglie-ankora/issues/9) |
 | PB-11 | Deadline email reminders | Won't (this release) | 5 | Replaced by the calendar reminder in PB-18 | Later | [#11](https://github.com/alihamzazaka/aglie-ankora/issues/11) |
 | PB-12 | Admin guide editor | Won't (this release) | 5 | Guides are edited in `content/steps.js` through pull requests | Later | [#12](https://github.com/alihamzazaka/aglie-ankora/issues/12) |
+
+**Sprint dates:** Sprint 1, 11–18 November; Sprint 2, 19 November – 2 December; Sprint 3, 3–23 December 2026. Everything in Sprint 3 closes by 23 December.
 
 **Won't (this release):** accounts, email reminders, an admin editor, housing search, document upload, booking office appointments, buddy chat.
 

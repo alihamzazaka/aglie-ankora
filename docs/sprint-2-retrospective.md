@@ -46,11 +46,14 @@ For Sprint 3 we keep the forecast at 18 points and count review time in it.
 
 ## Actions for Sprint 3
 
+Sprint 3 runs 3–23 December 2026 and ends at the Deliverable 5 deadline (23 December, 23:55). Every open
+Sprint 1 and Sprint 2 item is closed or carried over by then.
+
 | # | Action | Owner | How we know it worked |
 | --- | --- | --- | --- |
 | 1 | One pull request per story; review within 2 working days; at most 2 stories In Review at once | Mohammad | Every Sprint 3 story has its own approved pull request |
 | 2 | Nothing is built without an issue on the board; new ideas go to the Product Backlog first | Ali | No commit without a `PB-` or issue number |
-| 3 | Two 15-minute syncs a week (Monday, Thursday); the board is updated during the sync | Ali | Board history shows changes every week |
+| 3 | A 15-minute sync every working day until the Sprint ends; the board is updated during the sync | Ali | Board history shows changes every working day |
 | 4 | Usability test with 3 international students in the middle of the Sprint, not after it | AbuBakar | Results in the feedback sheet before the Review ([#25](https://github.com/alihamzazaka/aglie-ankora/issues/25)) |
 | 5 | Guide checks recorded the same week; no guide shown as "draft" at the Review | Mohammad | `lastVerified` set on all guides ([#21](https://github.com/alihamzazaka/aglie-ankora/issues/21), [#23](https://github.com/alihamzazaka/aglie-ankora/issues/23)) |
 | 6 | Run the manual test checklist before the Review | AbuBakar | Checklist result attached to the Sprint 3 Review ([#26](https://github.com/alihamzazaka/aglie-ankora/issues/26)) |

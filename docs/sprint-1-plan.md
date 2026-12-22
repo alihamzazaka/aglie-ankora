@@ -1,6 +1,7 @@
 # Sprint 1 plan
 
-**Sprint period:** 11–25 November 2026 (two weeks).
+**Sprint period:** 11–18 November 2026. The course period was 11–25 November; we closed the Sprint at the
+Deliverable 3 deadline (18 November) so that Sprint 2 could start on 19 November without overlap.
 **Sprint Goal:** A new international student can enter their profile and follow a personalised checklist, with step
 guides, for the codice fiscale and their right-to-stay procedure, on a public test URL.
 
