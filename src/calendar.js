@@ -23,6 +23,13 @@ function fold(line) {
 }
 
 // events: [{ id, date, title, description, url }]
+// The dates to put in the calendar for a due date. A window that has not opened yet (housing applications,
+// for example) gets two events: when it opens, and when it closes, which is the real deadline.
+export function calendarDates(due) {
+  if (due.until) return [{ date: due.date, kind: 'opens' }, { date: due.until, kind: 'deadline' }];
+  return [{ date: due.date, kind: due.status === 'opens' ? 'opens' : 'deadline' }];
+}
+
 export function toIcs(events, stamp = new Date()) {
   const dtstamp = `${stamp.toISOString().slice(0, 19).replace(/[-:]/g, '')}Z`;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Ankora//Arrival checklist//EN', 'CALSCALE:GREGORIAN'];
