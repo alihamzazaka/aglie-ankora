@@ -58,3 +58,13 @@ test('guides only for EU citizens say they also cover EEA and Swiss citizens', (
     for (const lang of LANGUAGES) assert.ok(s.guide.who[lang].toLowerCase().includes(words[lang]), `${s.id} (${lang})`);
   }
 });
+
+test('the phone guide does not tell EU/EEA students a new SIM is always cheaper, and cites the EU roaming rules', () => {
+  const g = steps.find((s) => s.id === 'phone').guide;
+  const words = { it: 'UE', de: 'EU', en: 'EU' };
+  for (const lang of LANGUAGES) {
+    assert.ok(g.what[lang].includes(words[lang]) && /roaming/i.test(g.what[lang]), `what (${lang})`);
+    assert.ok(!/costa meno del roaming|günstiger als Roaming|costs less than roaming/.test(g.what[lang]), `blanket cost claim (${lang})`);
+  }
+  assert.ok(g.sources.some((s) => /europa\.eu\/youreurope\/.*roaming/.test(s.url.en ?? s.url)));
+});
