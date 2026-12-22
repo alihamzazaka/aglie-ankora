@@ -2,6 +2,7 @@ import { steps } from '../content/steps.js';
 import { documents } from '../content/documents.js';
 import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/places.js';
 import { reportUrl } from './report.js';
+import { placesFor, pinUrl, directionsUrl } from './offices.js';
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED } from './store.js';
@@ -382,6 +383,7 @@ function stepView({ enter }, id) {
   const g = step.guide;
   const section = (title, name, ...content) => el('section', { class: `part part-${name}` }, el('h2', {}, t(title)), ...content);
   const sum = g.costs.reduce((a, c) => a + c.amount, 0);
+  const offices = placesFor(step.id, places);
 
   show(el('article', { class: 'guide' },
     el('a', { href: profile ? '#/checklist' : '#/', class: 'back' }, icon('back'), t('backToTrip')),
@@ -399,7 +401,8 @@ function stepView({ enter }, id) {
       el('aside', { class: 'guide-side' },
         el('section', { class: due ? `when when-${due.status}` : 'when' }, el('h2', {}, t('when')),
           due ? [el('p', { class: 'when-count' }, countdown(due)), el('p', {}, due.label ? `${pick(due.label)}: ${dueDate(due)}` : dueDate(due)), due.status === 'overdue' ? el('p', {}, t('overdueHelp')) : null] : el('p', {}, pick(step.when))),
-        section('where', 'where', el('p', {}, pick(g.where))),
+        section('where', 'where', el('p', {}, pick(g.where)),
+          offices.length ? el('ul', { class: 'places places-guide' }, offices.map((p, i) => placeCard(p, i, { heading: 'h3', showCity: true }))) : null),
         section('cost', 'cost',
           g.costs.length ? el('dl', {}, g.costs.map((c) => el('div', {}, el('dt', {}, pick(c.label)), el('dd', {}, tr.money(c.amount)))),
             g.costs.length > 1 ? el('div', { class: 'sum' }, el('dt', {}, t('total')), el('dd', {}, tr.money(sum))) : null) : null,
@@ -500,9 +503,28 @@ function openState(hours, now = new Date()) {
   return { open: false, text: t('opensAt', tr.weekday(upcoming[0]), upcoming[1]) };
 }
 
+const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
+
+// One office: address, opening hours now, directions, contacts, and a map pin on request (PB-17).
+function placeCard(p, i = 0, { heading = 'h2', showCity = false } = {}) {
+  const state = openState(p.hours);
+  const pin = pinUrl(p.map);
+  const mapButton = pin ? el('button', { type: 'button', class: 'link', onclick: (event) => {
+    event.currentTarget.replaceWith(el('iframe', { class: 'place-map', src: pin, title: `${t('map')}: ${pick(p.name)}`, loading: 'lazy' }));
+  } }, t('showMap')) : null;
+  return el('li', { style: { '--i': i } },
+    el('div', {}, el(heading, {}, pick(p.name), showCity ? ` · ${pick(cities[p.city])}` : ''), el('p', {}, pick(p.purpose)), el('p', { class: 'small' }, pick(p.address))),
+    el('p', { class: state.open ? 'hours is-open' : 'hours' }, el('strong', {}, t(state.open ? 'open' : 'closed')), state.text),
+    el('p', { class: 'place-links' },
+      external(directionsUrl(p.map), t('directions')),
+      mapButton,
+      p.phone ? el('a', { href: tel(p.phone) }, t('call'), ' ', p.phone) : null,
+      p.email ? el('a', { href: `mailto:${p.email}` }, p.email) : null,
+      p.book ? external(p.book, t('book')) : null));
+}
+
 function helpView({ enter }, city = 'bz') {
   const selected = cities[city] ? city : 'bz';
-  const tel = (n) => `tel:${n.replace(/\s/g, '')}`;
   show(el('div', { class: 'page' },
     el('h1', {}, t('helpTitle')),
     el('p', { class: 'lead' }, t('helpLead')),
@@ -511,17 +533,7 @@ function helpView({ enter }, city = 'bz') {
       el('span', {}, el('strong', {}, t('emergencyText')), ' ', t('campusEmergency'), ': ', el('a', { href: tel(campusEmergency[selected]) }, campusEmergency[selected]))),
     el('nav', { class: 'cities', 'aria-label': t('where') }, Object.entries(cities).map(([id, name]) =>
       el('a', { href: `#/help/${id}`, id: `city-${id}`, 'aria-current': id === selected ? 'true' : null }, pick(name)))),
-    el('ul', { class: 'places' }, places.filter((p) => p.city === selected).map((p, i) => {
-      const state = openState(p.hours);
-      return el('li', { style: { '--i': i } },
-        el('div', {}, el('h2', {}, pick(p.name)), el('p', {}, pick(p.purpose)), el('p', { class: 'small' }, pick(p.address))),
-        el('p', { class: state.open ? 'hours is-open' : 'hours' }, el('strong', {}, t(state.open ? 'open' : 'closed')), state.text),
-        el('p', { class: 'place-links' },
-          external(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(p.map)}`, t('directions')),
-          p.phone ? el('a', { href: tel(p.phone) }, t('call'), ' ', p.phone) : null,
-          p.email ? el('a', { href: `mailto:${p.email}` }, p.email) : null,
-          p.book ? external(p.book, t('book')) : null));
-    })),
+    el('ul', { class: 'places' }, places.filter((p) => p.city === selected).map((p, i) => placeCard(p, i))),
     el('p', { class: 'small' }, t('holidayNote')),
     el('section', { class: 'civis' }, el('h2', {}, t('civis')), el('p', {}, t('civisText')), external(`https://mycivis.civis.bz.it/${tr.lang}/Services/`, 'mycivis.civis.bz.it'))),
   { page: 'help', enter });
