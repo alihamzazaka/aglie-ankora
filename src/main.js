@@ -1,6 +1,7 @@
 import { steps } from '../content/steps.js';
 import { documents } from '../content/documents.js';
 import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/places.js';
+import { reportUrl } from './report.js';
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from './store.js';
@@ -406,7 +407,8 @@ function stepView({ enter }, id) {
         section('time', 'time', el('p', {}, pick(g.time))),
         section('who', 'who', el('p', {}, pick(g.who))),
         section('sources', 'sources', el('ul', {}, g.sources.map((s) => el('li', {}, external(pick(s.url), pick(s.label))))),
-          el('p', { class: 'small' }, g.lastVerified ? t('verified', tr.date(g.lastVerified)) : g.sourceRead ? t('unverified', tr.date(g.sourceRead)) : t('unverifiedNoDate'))))),
+          el('p', { class: 'small' }, g.lastVerified ? t('verified', tr.date(g.lastVerified)) : g.sourceRead ? t('unverified', tr.date(g.sourceRead)) : t('unverifiedNoDate')),
+          el('p', { class: 'small' }, external(reportUrl({ guide: step.id, lang: tr.lang }), t('reportProblem')))))),
     index >= 0 ? el('footer', { class: 'guide-foot' },
       el('button', { type: 'button', id: 'toggle-done', class: finished ? 'button button-done' : 'button', 'aria-pressed': String(finished), onclick: () => toggleStep(id) }, icon('check'), t(finished ? 'markUndone' : 'markDone')),
       following ? el('a', { href: `#/step/${following.id}`, class: 'next-link' }, el('span', { class: 'small' }, t('nextStep')), el('strong', {}, pick(following.title)), icon('arrow')) : null) : null),
