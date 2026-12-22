@@ -1,5 +1,6 @@
 // Offices and contacts for the help page (PB-17). Source: unibz Study Guide, read 15 December 2026.
 // hours: [weekday, opens, closes], weekday 1 = Monday ... 6 = Saturday.
+// steps: the guides that show this office (PB-17).
 const L = (it, de, en) => ({ it, de, en });
 const STUDENT_SUPPORT = 'https://outlook.office365.com/owa/calendar/StudentSupport1@scientificnet.onmicrosoft.com/bookings/';
 const days = (list, from, to) => list.map((d) => [d, from, to]);
@@ -18,19 +19,19 @@ const OFFICE = L('Segreteria studenti', 'Studierendensekretariat', 'Student Offi
 
 export const places = [
   {
-    id: 'support-bz', city: 'bz', name: L('Student Support', 'Student Support', 'Student Support'), purpose: SUPPORT,
+    id: 'support-bz', city: 'bz', steps: ['health-non-eu', 'permesso-di-soggiorno', 'residence-eu', 'residence-non-eu'], name: L('Student Support', 'Student Support', 'Student Support'), purpose: SUPPORT,
     address: L('Piazza Università 1', 'Universitätsplatz 1', 'Piazza Università 1'), map: '46.4984569,11.3508779',
     phone: '+39 0471 012900', email: 'study@unibz.it', book: STUDENT_SUPPORT,
     hours: [[2, '14:00', '16:00'], [4, '10:00', '12:00']],
   },
   {
-    id: 'support-noi', city: 'bz', name: L('Student Support, NOI Techpark', 'Student Support, NOI Techpark', 'Student Support, NOI Techpark'), purpose: SUPPORT,
+    id: 'support-noi', city: 'bz', steps: ['health-non-eu', 'permesso-di-soggiorno', 'residence-eu', 'residence-non-eu'], name: L('Student Support, NOI Techpark', 'Student Support, NOI Techpark', 'Student Support, NOI Techpark'), purpose: SUPPORT,
     address: L('Via Bruno Buozzi 1', 'Bruno-Buozzi-Straße 1', 'Via Bruno Buozzi 1'), map: '46.4794378,11.3295714',
     phone: '+39 0471 012900', email: 'study@unibz.it', book: STUDENT_SUPPORT,
     hours: [[3, '10:00', '12:00']],
   },
   {
-    id: 'office-bz', city: 'bz', name: OFFICE, purpose: ENROLMENT,
+    id: 'office-bz', city: 'bz', steps: ['enrolment'], name: OFFICE, purpose: ENROLMENT,
     address: L('Piazza Università 1', 'Universitätsplatz 1', 'Piazza Università 1'), map: '46.4984569,11.3508779',
     phone: '+39 0471 012200', email: 'studentoffice@unibz.it', hours: OFFICE_HOURS,
   },
@@ -41,7 +42,7 @@ export const places = [
     hours: days([1, 2, 3, 4, 5, 6], '08:00', '20:00'),
   },
   {
-    id: 'office-bx', city: 'bx', name: OFFICE, purpose: ENROLMENT,
+    id: 'office-bx', city: 'bx', steps: ['enrolment'], name: OFFICE, purpose: ENROLMENT,
     address: L('Via S. Croce 7', 'Kreuzgasse 7', 'Via S. Croce 7'), map: '46.7158325,11.6540936',
     phone: '+39 0472 012200', email: 'studentofficeBX@unibz.it', hours: OFFICE_HOURS,
   },
@@ -52,7 +53,7 @@ export const places = [
     phone: '+39 0472 813671', hours: days([1, 2, 3, 4, 5], '08:00', '19:00'),
   },
   {
-    id: 'office-bk', city: 'bk', name: L('Segreteria di Facoltà', 'Fakultätssekretariat', 'Faculty Secretariat'), purpose: ENROLMENT,
+    id: 'office-bk', city: 'bk', steps: ['enrolment'], name: L('Segreteria di Facoltà', 'Fakultätssekretariat', 'Faculty Secretariat'), purpose: ENROLMENT,
     address: L('Piazzetta dell’Università 1', 'Universitätsplatz 1', 'Piazzetta dell’Università 1'), map: '46.7954966,11.9368896',
     phone: '+39 0474 013600', email: 'tourism@unibz.it', hours: OFFICE_HOURS,
   },
