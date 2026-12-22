@@ -5,7 +5,7 @@ import { reportUrl } from './report.js';
 import { placesFor, pinUrl, directionsUrl } from './offices.js';
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
-import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED } from './store.js';
+import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED, hasSavedData } from './store.js';
 import { phraseGroups } from '../content/phrases.js';
 import { dueInfo, todayIso, addWorkingDays, isWorkingDay, addDays, daysBetween } from './deadlines.js';
 import { toIcs, calendarDates } from './calendar.js';
@@ -86,10 +86,11 @@ function renderChrome(page) {
     },
   }, lang.toUpperCase())));
 
+  const canDelete = hasSavedData(localStorage);
   const footer = document.getElementById('footer');
   footer.replaceChildren(
     el('p', {}, t('disclaimer')),
-    el('p', {}, t('privacy'), ' ', el('a', { href: '#/privacy' }, t('privacyLink')), hasProfile ? ' · ' : null, hasProfile
+    el('p', {}, t('privacy'), ' ', el('a', { href: '#/privacy' }, t('privacyLink')), canDelete ? ' · ' : null, canDelete
       ? el('button', { type: 'button', class: 'link', id: 'delete-data', onclick: askDelete }, t('deleteData')) : null),
   );
 }
@@ -555,7 +556,7 @@ function privacyView({ enter }) {
     el('p', {}, t('privacyNotSent')),
     el('p', {}, t('privacyCalendar')),
     el('p', {}, t('privacyReports')),
-    getProfile() ? el('p', {}, el('button', { type: 'button', class: 'button button-quiet', id: 'delete-data-page', onclick: askDelete }, t('deleteData'))) : null),
+    hasSavedData(localStorage) ? el('p', {}, el('button', { type: 'button', class: 'button button-quiet', id: 'delete-data-page', onclick: askDelete }, t('deleteData'))) : null),
   { page: 'privacy', enter });
 }
 

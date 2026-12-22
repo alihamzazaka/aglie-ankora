@@ -61,6 +61,14 @@ test('the privacy page lists every key the app stores, and deleting removes them
   assert.equal(storage.length, 0);
 });
 
+test('progress saved without a profile can still be deleted; the language alone is not personal data', () => {
+  const storage = memoryStorage();
+  saveLanguage(storage, 'en');
+  assert.equal(hasSavedData(storage), false);
+  saveProgress(storage, { done: [], docs: ['passport'], sub: {} });
+  assert.equal(hasSavedData(storage), true);
+});
+
 test('calendar file is valid: CRLF, escaped text, folded lines', () => {
   const ics = toIcs([{ id: 'x', date: '2027-02-28', title: 'Permesso, subito; ok', description: 'ä'.repeat(90), url: 'https://example.org' }], new Date('2027-01-01T00:00:00Z'));
   assert.match(ics, /^BEGIN:VCALENDAR\r\n/);
