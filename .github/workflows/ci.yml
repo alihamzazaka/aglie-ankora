@@ -43,6 +43,12 @@ jobs:
           ref: sprint-2
           path: next
       - run: npm run build --prefix next && cp -r next/_site _site/sprint-2
+      # The Sprint 3 preview (every Sprint 3 story combined, before review) is published at /sprint-3/.
+      - uses: actions/checkout@v4
+        with:
+          ref: sprint-3
+          path: next3
+      - run: npm run build --prefix next3 && cp -r next3/_site _site/sprint-3
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
