@@ -42,6 +42,11 @@ const shot = async (name, full = false) => {
   if (full) await size(360, 780);
   writeFileSync(join(outDir, `${name}.png`), Buffer.from(result.data, 'base64'));
 };
+// Waits until a condition holds instead of a fixed pause, so a slow load does not fail a check.
+const waitFor = async (expression, timeout = 8000) => {
+  for (const end = Date.now() + timeout; Date.now() < end; await sleep(150)) if (await run(`!!(${expression})`)) return true;
+  return false;
+};
 const results = [];
 const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
 // Compared with the screen, not innerWidth: a phone zooms out when the page is too wide, so innerWidth grows with it.
@@ -52,7 +57,7 @@ await send('Runtime.enable');
 await send('Page.enable');
 await size(1440, 900);
 await send('Page.navigate', { url: `${baseUrl}/#/` });
-await sleep(1500);
+await waitFor(`document.querySelector('h1')`); await sleep(1000);
 check('Italian is the default language', await run(`document.documentElement.lang === 'it' && /tappa/.test(document.querySelector('h1').textContent)`));
 await shot('01-home-desktop');
 
@@ -67,7 +72,7 @@ await click('#pause', 700);
 check('the animation can be resumed', paused !== await run(`document.querySelector('.cabin').getAttribute('transform')`));
 
 check('the poster and text fonts load', await run(`document.fonts.check('20px Shrikhand') && document.fonts.check('20px Figtree')`));
-check('every step has its own stamp', await run(`document.querySelectorAll('.sheet .stamp svg').length === 12 && new Set([...document.querySelectorAll('.sheet .stamp svg')].map((e) => e.innerHTML)).size === 12`));
+check('every step has its own stamp', await run(`document.querySelectorAll('.sheet .stamp svg').length === 13 && new Set([...document.querySelectorAll('.sheet .stamp svg')].map((e) => e.innerHTML)).size === 13`));
 await run(`{ const c = document.querySelector('#calc'); c.value = '2026-12-14'; c.dispatchEvent(new Event('input')); }`);
 check('the deadline calculator counts 8 working days', await run(`/24 dicembre/.test(document.querySelector('.calc-result').textContent) && [...document.querySelectorAll('.day')].filter((d) => /\\/8/.test(d.textContent)).length === 8`));
 for (const [i, part] of ['stamps', 'calc', 'phrases'].entries()) { await run(`document.querySelector('.band-${part}').scrollIntoView({ block: 'center' })`); await sleep(1300); await shot(`01-home-section-${i + 1}`); }
@@ -90,7 +95,7 @@ check('no name or passport number is asked', await run(`[...document.querySelect
 await run(`{ const d = new Date(Date.now() - 864e5); document.querySelector('#arrivalDate').value = [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); }`);
 await click('#wizard-next', 2600);
 const all = await titles();
-check(`non-EU degree journey has 9 stops (${all.length})`, all.length === 9 && /codice fiscale/.test(all[0]));
+check(`non-EU degree journey has 10 stops (${all.length})`, all.length === 10 && /codice fiscale/.test(all[0]));
 await size(1440, 900); await sleep(300);
 check('tick buttons line up', await run(`new Set([...document.querySelectorAll('.tick')].map((e) => Math.round(e.getBoundingClientRect().left))).size <= 2`));
 await size(360, 780); await sleep(300);
@@ -151,7 +156,7 @@ await run(`{ const q = document.querySelector('#query'); q.value = 'wohn'; q.dis
 check('search finds guides in German', await run(`document.querySelectorAll('#search li').length >= 2`));
 await shot('10-search');
 await run(`document.querySelector('#search').close()`);
-await send('Page.reload'); await sleep(1200);
+await send('Page.reload'); await waitFor(`document.querySelector('#tick-codice-fiscale')`); await sleep(600);
 check('language and progress survive a reload', await run(`document.documentElement.lang === 'de' && document.querySelectorAll('.card.is-done').length >= 2`));
 
 await run(`document.querySelectorAll('.tick[aria-pressed=false]').length`);
@@ -159,6 +164,28 @@ for (const step of ['permesso-di-soggiorno', 'enrolment', 'questura', 'residence
 await sleep(1900);
 check('finishing every required stop reaches the top', await run(`document.querySelector('.trip-hero.is-complete') !== null`));
 await click('#lang-it'); await sleep(300); await shot('11-complete');
+
+// Sprint 3: phone guide (PB-08), problem reports (PB-13, PB-16), privacy (PB-14), office pins (PB-17).
+await size(360, 780);
+await go('#/step/phone');
+check('PB-08: the phone/SIM guide opens', await run(`/SIM/.test(document.querySelector('h1').textContent)`));
+check('PB-13: the guide links to the problem form for this guide', await run(`[...document.querySelectorAll('a')].some((a) => a.href.includes('template=guide-problem.yml') && a.href.includes('guide=phone'))`));
+await shot('14-guide-phone-sim', true);
+await go('#/step/permesso-di-soggiorno');
+check('PB-17: the permit guide shows its two offices', await run(`document.querySelectorAll('.places-guide li').length === 2`));
+check('PB-17: no map is loaded before a tap', await run(`document.querySelectorAll('.place-map').length === 0`));
+await run(`document.querySelector('.places-guide .place-links button').click()`); await sleep(1500);
+check('PB-17: tapping shows the map pin', await run(`document.querySelectorAll('.place-map').length === 1`));
+await run(`document.querySelector('.places-guide').scrollIntoView()`); await sleep(500);
+await shot('15-guide-offices-phone');
+await click('#open-search');
+await run(`{ const q = document.querySelector('#query'); q.value = 'xyzqq'; q.dispatchEvent(new Event('input')); }`); await sleep(500);
+check('PB-16: an empty search links to "report missing information"', await run(`[...document.querySelectorAll('#search a')].some((a) => a.href.includes('details='))`));
+await shot('16-search-empty-report');
+await run(`document.querySelector('#search').close()`);
+await go('#/privacy');
+check('PB-14: the privacy page lists the three things Ankora keeps', await run(`document.querySelectorAll('.page ul li').length === 3`));
+await shot('17-privacy-phone', true);
 
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await go('#/', 600);

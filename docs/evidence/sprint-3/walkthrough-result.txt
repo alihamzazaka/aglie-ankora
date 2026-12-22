@@ -1,0 +1,47 @@
+PASS  Italian is the default language
+PASS  the cable car moves on the home page
+PASS  the animation can be paused
+PASS  the animation can be resumed
+PASS  the poster and text fonts load
+PASS  every step has its own stamp
+PASS  the deadline calculator counts 8 working days
+PASS  home fits 360 px
+PASS  the phone menu is visible on the home page
+PASS  home text stays above the mountains
+PASS  choosing on the home page answers question 1
+PASS  a missing answer shows an error and does not continue
+PASS  the questions fit 360 px
+PASS  no name or passport number is asked
+PASS  non-EU degree journey has 10 stops (10)
+PASS  tick buttons line up
+PASS  journey fits 360 px
+PASS  tap targets are at least 44 px
+PASS  ticking two stops updates the progress
+PASS  the cabin climbs with progress
+PASS  keyboard focus stays on the button after ticking
+PASS  guide adds up the permit cost to 116,46 €
+PASS  external links open safely in a new tab
+PASS  guide fits 360 px
+PASS  a document ticked in a guide is ticked in the folder
+PASS  documents fit 360 px
+PASS  help fits 360 px
+PASS  phrases fit 360 px
+PASS  an Italian reader is offered German phrases
+PASS  a phrase opens full screen
+PASS  de: text and page language change
+PASS  en: text and page language change
+PASS  it: text and page language change
+PASS  long German titles stay inside their card
+PASS  search finds guides in German
+PASS  language and progress survive a reload
+PASS  finishing every required stop reaches the top
+PASS  PB-08: the phone/SIM guide opens
+PASS  PB-13: the guide links to the problem form for this guide
+PASS  PB-17: the permit guide shows its two offices
+PASS  PB-17: no map is loaded before a tap
+PASS  PB-17: tapping shows the map pin
+PASS  PB-16: an empty search links to "report missing information"
+PASS  PB-14: the privacy page lists the three things Ankora keeps
+PASS  reduced motion stops the cable car
+PASS  deleting data clears answers and progress, keeps the language
+PASS  no JavaScript errors (0)
