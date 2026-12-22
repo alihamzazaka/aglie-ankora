@@ -48,6 +48,19 @@ export function costTotal(list) {
   return cents / 100;
 }
 
+// Everything Ankora keeps, all in this browser only. The privacy page (PB-14) is built from this list.
+export const STORED = [
+  { key: 'ankora.profile.v1', text: 'privacyProfile' },
+  { key: 'ankora.progress.v1', text: 'privacyProgress' },
+  { key: 'ankora.lang', text: 'privacyLang' },
+];
+
+// True when there are answers or progress to delete. A visitor can tick tasks in a guide without a profile,
+// so this does not depend on the profile. The language choice alone is not counted.
+export function hasSavedData(storage) {
+  return STORED.filter((s) => s.key !== 'ankora.lang').some((s) => storage.getItem(s.key) !== null);
+}
+
 export function clearAll(storage) {
   const keys = [];
   for (let i = 0; i < storage.length; i += 1) keys.push(storage.key(i));
