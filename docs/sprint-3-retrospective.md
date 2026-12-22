@@ -16,7 +16,8 @@ Draft prepared before the meeting on 23 December 2026 (Ali, Mohammad, AbuBakar).
 
 ## What worked well
 
-- Test-first for every new piece of logic; 78 tests, all green.
+- Test-first for every new piece of logic; 92 tests, all green.
+- Code review worked: Mohammad's review of #30 and the automated review of #31–#35 found 11 real problems (Swiss citizens, timezones, offline caches, a misleading cost claim). All were fixed with tests the same day.
 - Small story branches and pull requests made each change easy to review.
 - The browser walkthrough caught real problems (privacy page spacing, footer links) and a flaky check.
 - Refining stories at planning (PB-15 dropped, PB-17 split) kept the forecast honest.

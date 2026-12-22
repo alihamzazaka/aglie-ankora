@@ -14,8 +14,30 @@ Whether the stories count as Done depends on Mohammad's approvals and the record
 | PB-14 Privacy | Privacy page listing what is kept; delete with confirmation | [17-privacy-phone](evidence/sprint-3/17-privacy-phone.png) | When #34 is approved |
 | PB-17 Offices | Offices on the permit, residence, health and enrolment guides; map pin on tap | [15-guide-offices-phone](evidence/sprint-3/15-guide-offices-phone.png) | When #35 is approved |
 
-Quality: 78 automated tests (68 after Sprint 2); 47 browser checks at 320–768 px and desktop, in three languages
+Quality: 92 automated tests (68 after Sprint 2); 53 browser checks at 320–768 px and desktop, in three languages
 ([result](evidence/sprint-3/walkthrough-result.txt)). A flaky check (fixed pause after reload) was found and fixed.
+
+## Code review (22 December)
+
+Mohammad **requested changes** on the Sprint 2 pull request [#30](https://github.com/alihamzazaka/aglie-ankora/pull/30),
+and the automated Copilot review commented on #31–#35. Every point was fixed the same day, with a test written first,
+and a new review was requested:
+
+| PR | Review finding | Fix |
+| --- | --- | --- |
+| #30 | Swiss (and EEA) citizens were sent down the non-EU path | EU choice and EU-only guides name the EEA and Switzerland |
+| #30 | Calendar export had only the opening date of an application window | Both opening and closing deadline are exported |
+| #30 | "Open now" used the device timezone | Worked out in Europe/Rome (`src/hours.js`) |
+| #30 | Main site and preview deleted each other's offline cache | Caches named after their scope |
+| #30 | Search missed "who" and "time" text | Search covers everything a guide shows |
+| #30 | Checklist animation could not be paused (WCAG 2.2.2) | Pause button on the checklist too |
+| #31 | "An Italian SIM costs less than roaming" is wrong for EU/EEA SIMs | Qualified, with the EU roaming source |
+| #32 | README described the PB-16 link before it existed | Sentence moved to PB-16 |
+| #33 | Enter on an empty search opened the report form | Enter follows only real results |
+| #34 | Walkthrough on the branch checked other stories; no delete without a profile | Privacy-only checks; delete whenever data is saved |
+| #35 | Only the next opening time was shown | Whole week of opening hours on every office |
+
+The stories count as Done only after the new approvals.
 
 ## Product Goal
 
