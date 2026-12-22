@@ -6,7 +6,8 @@ import { loadProfile, saveProfile } from './profile.js';
 import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from './store.js';
 import { phraseGroups } from '../content/phrases.js';
 import { dueInfo, todayIso, addWorkingDays, isWorkingDay, addDays, daysBetween } from './deadlines.js';
-import { toIcs } from './calendar.js';
+import { toIcs, calendarDates } from './calendar.js';
+import { openState } from './hours.js';
 import { buildIndex, search } from './search.js';
 import { LANGUAGES, loadLanguage, saveLanguage, translator } from './i18n.js';
 import { createScene } from './scene.js';
@@ -141,10 +142,8 @@ function update(change) {
 
 // --- Home --------------------------------------------------------------------
 
-function homeView({ enter }) {
-  const profile = getProfile();
-  const view = useScene('home', { loop: true, band: 280, drop: (w) => (w < 900 ? 0 : 195) });
-  const start = (citizenship) => { draft = { citizenship }; question = 1; location.hash = '#/profile'; };
+// WCAG 2.2.2: the scene's clouds and cabin keep moving, so every page that shows it has a pause button.
+function pauseButton(view) {
   const pause = el('button', { type: 'button', class: 'icon-button pause', id: 'pause', onclick: () => { view.togglePause(); label(); } });
   const label = () => {
     const text = t(view.isPaused() ? 'playScene' : 'pauseScene');
@@ -153,6 +152,13 @@ function homeView({ enter }) {
     pause.replaceChildren(icon(view.isPaused() ? 'play' : 'pause'));
   };
   label();
+  return pause;
+}
+
+function homeView({ enter }) {
+  const profile = getProfile();
+  const view = useScene('home', { loop: true, band: 280, drop: (w) => (w < 900 ? 0 : 195) });
+  const start = (citizenship) => { draft = { citizenship }; question = 1; location.hash = '#/profile'; };
   show([el('div', { class: 'home', onpointermove: parallax },
     view.root,
     el('div', { class: 'home-copy' },
@@ -166,7 +172,7 @@ function homeView({ enter }) {
             el('button', { type: 'button', class: 'button', id: 'start-non-eu', onclick: () => start('non-eu') }, t('nonEu')),
             el('button', { type: 'button', class: 'button button-light', id: 'start-eu', onclick: () => start('eu') }, t('eu'))),
           el('p', { class: 'small' }, t('homeNote')))),
-    pause), stampsSection(), calculatorSection(), phrasesSection()],
+    pauseButton(view)), stampsSection(), calculatorSection(), phrasesSection()],
   { page: 'home', enter, withScene: true });
 }
 
@@ -318,7 +324,7 @@ function journeyView({ enter }) {
   const phases = { 'before-arrival': 'phaseBefore', 'after-arrival': 'phaseAfter', settling: 'phaseSettling' };
 
   show([
-    el('header', { class: complete ? 'trip-hero is-complete' : 'trip-hero' }, view.root,
+    el('header', { class: complete ? 'trip-hero is-complete' : 'trip-hero' }, view.root, pauseButton(view),
       el('div', { class: 'trip-copy' },
         el('h1', {}, complete ? t('tripDone') : t('tripTitle')),
         el('p', { class: 'trip-progress', role: 'status' }, complete ? t('tripDoneText') : t('progress', done, total)))),
@@ -351,11 +357,14 @@ function journeyView({ enter }) {
 
 function downloadCalendar(dated) {
   const base = location.href.split('#')[0];
-  const ics = toIcs(dated.map(({ step, due }) => ({
-    id: step.id, date: due.date,
-    title: `Ankora: ${due.label ? pick(due.label) : pick(step.title)}`,
-    description: `${dueDate(due)}. ${pick(step.guide.where)}`,
-    url: `${base}#/step/${step.id}`,
+  const ics = toIcs(dated.flatMap(({ step, due }) => calendarDates(due).map(({ date, kind }) => {
+    const name = due.label ? pick(due.label) : pick(step.title);
+    return {
+      id: step.id, date,
+      title: `Ankora: ${kind === 'opens' ? t('calendarOpens', name) : name}`,
+      description: `${dueDate(due)}. ${pick(step.guide.where)}`,
+      url: `${base}#/step/${step.id}`,
+    };
   })));
   const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
   const link = el('a', { href: url, download: 'ankora.ics' });
@@ -488,14 +497,10 @@ function phrasesView({ enter }) {
 
 // --- Help ---------------------------------------------------------------------------
 
-function openState(hours, now = new Date()) {
-  const day = now.getDay() || 7;
-  const time = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-  const current = hours.find(([d, from, to]) => d === day && time >= from && time < to);
-  if (current) return { open: true, text: t('closesAt', current[2]) };
-  const distance = ([d, from]) => { const ahead = (d - day + 7) % 7; return ahead === 0 && from <= time ? 7 : ahead; };
-  const upcoming = [...hours].sort((a, b) => distance(a) - distance(b) || a[1].localeCompare(b[1]))[0];
-  return { open: false, text: t('opensAt', tr.weekday(upcoming[0]), upcoming[1]) };
+// Office hours are Italian local time; openState (hours.js) reads the clock in Europe/Rome.
+function hoursText(hours) {
+  const state = openState(hours);
+  return { open: state.open, text: state.open ? t('closesAt', state.until) : t('opensAt', tr.weekday(state.day), state.from) };
 }
 
 function helpView({ enter }, city = 'bz') {
@@ -510,7 +515,7 @@ function helpView({ enter }, city = 'bz') {
     el('nav', { class: 'cities', 'aria-label': t('where') }, Object.entries(cities).map(([id, name]) =>
       el('a', { href: `#/help/${id}`, id: `city-${id}`, 'aria-current': id === selected ? 'true' : null }, pick(name)))),
     el('ul', { class: 'places' }, places.filter((p) => p.city === selected).map((p, i) => {
-      const state = openState(p.hours);
+      const state = hoursText(p.hours);
       return el('li', { style: { '--i': i } },
         el('div', {}, el('h2', {}, pick(p.name)), el('p', {}, pick(p.purpose)), el('p', { class: 'small' }, pick(p.address))),
         el('p', { class: state.open ? 'hours is-open' : 'hours' }, el('strong', {}, t(state.open ? 'open' : 'closed')), state.text),

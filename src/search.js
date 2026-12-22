@@ -7,7 +7,9 @@ export function buildIndex({ steps, documents, places }, lang) {
     ...steps.map((s) => ({
       type: 'step', href: `#/step/${s.id}`, title: g(s.title), detail: g(s.when),
       // Titles in every language, so "permesso" also finds the German and English guides.
-      text: [...Object.values(s.title), s.id.replaceAll('-', ' '), g(s.guide.what), g(s.guide.where), g(s.guide.note), g(s.guide.costNote), ...s.guide.steps.map(g)].join(' '),
+      // Everything the guide page shows is searchable: who it is for, when, how long it takes, costs and actions.
+      text: [...Object.values(s.title), s.id.replaceAll('-', ' '), g(s.when), ...['what', 'who', 'where', 'time', 'note', 'costNote'].map((k) => g(s.guide[k])),
+        ...s.guide.steps.map(g), ...s.guide.costs.map((c) => g(c.label)), ...s.guide.actions.map((a) => g(a.label)), ...s.guide.documents.map((d) => g(documents[d]))].join(' '),
     })),
     ...places.map((p) => ({ type: 'place', href: `#/help/${p.city}`, title: g(p.name), detail: `${g(p.address)} · ${g(p.purpose)}`, text: `${g(p.name)} ${g(p.address)} ${g(p.purpose)}` })),
     ...Object.entries(documents).map(([, d]) => ({ type: 'document', href: '#/documents', title: g(d), detail: '', text: g(d) })),
