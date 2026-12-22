@@ -3,7 +3,7 @@ import { documents } from '../content/documents.js';
 import { places, cities, campusEmergency, EXCHANGE_EMAIL } from '../content/places.js';
 import { buildChecklist, PHASES } from './checklist.js';
 import { loadProfile, saveProfile } from './profile.js';
-import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from './store.js';
+import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED } from './store.js';
 import { phraseGroups } from '../content/phrases.js';
 import { dueInfo, todayIso, addWorkingDays, isWorkingDay, addDays, daysBetween } from './deadlines.js';
 import { toIcs } from './calendar.js';
@@ -86,14 +86,14 @@ function renderChrome(page) {
   const footer = document.getElementById('footer');
   footer.replaceChildren(
     el('p', {}, t('disclaimer')),
-    el('p', {}, t('privacy'), ' ', hasProfile
+    el('p', {}, t('privacy'), ' ', el('a', { href: '#/privacy' }, t('privacyLink')), ' ', hasProfile
       ? el('button', { type: 'button', class: 'link', id: 'delete-data', onclick: askDelete }, t('deleteData')) : null),
   );
 }
 
 function askDelete(event) {
   const button = event.currentTarget;
-  const cancel = el('button', { type: 'button', class: 'link', onclick: () => renderChrome(document.body.dataset.page) }, t('cancel'));
+  const cancel = el('button', { type: 'button', class: 'link', onclick: () => route({ enter: false }) }, t('cancel'));
   button.replaceWith(el('span', { class: 'confirm', role: 'group' }, el('strong', {}, t('deleteConfirm')), ' ',
     el('button', { type: 'button', class: 'link danger', onclick: () => {
       const { lang } = tr;
@@ -525,6 +525,21 @@ function helpView({ enter }, city = 'bz') {
   { page: 'help', enter });
 }
 
+// --- Privacy (PB-14) ----------------------------------------------------------------
+
+function privacyView({ enter }) {
+  show(el('div', { class: 'page' },
+    el('h1', {}, t('privacyTitle')),
+    el('p', { class: 'lead' }, t('privacyLead')),
+    el('h2', {}, t('privacyStored')),
+    el('ul', {}, STORED.map((s) => el('li', {}, t(s.text)))),
+    el('p', {}, t('privacyNotSent')),
+    el('p', {}, t('privacyCalendar')),
+    el('p', {}, t('privacyReports')),
+    getProfile() ? el('p', {}, el('button', { type: 'button', class: 'button button-quiet', id: 'delete-data-page', onclick: askDelete }, t('deleteData'))) : null),
+  { page: 'privacy', enter });
+}
+
 function notFoundView({ enter }) {
   show(el('div', { class: 'page' }, el('h1', {}, t('notFound')), el('p', { class: 'lead' }, t('notFoundText')),
     el('p', {}, el('a', { href: getProfile() ? '#/checklist' : '#/', class: 'button' }, t('backToTrip')))), { page: 'missing', enter });
@@ -577,6 +592,7 @@ function route({ enter = true } = {}) {
   else if (page === 'documents') documentsView({ enter });
   else if (page === 'phrases') phrasesView({ enter });
   else if (page === 'help') helpView({ enter }, param);
+  else if (page === 'privacy') privacyView({ enter });
   else notFoundView({ enter });
 }
 

@@ -48,6 +48,13 @@ export function costTotal(list) {
   return cents / 100;
 }
 
+// Everything Ankora keeps, all in this browser only. The privacy page (PB-14) is built from this list.
+export const STORED = [
+  { key: 'ankora.profile.v1', text: 'privacyProfile' },
+  { key: 'ankora.progress.v1', text: 'privacyProgress' },
+  { key: 'ankora.lang', text: 'privacyLang' },
+];
+
 export function clearAll(storage) {
   const keys = [];
   for (let i = 0; i < storage.length; i += 1) keys.push(storage.key(i));
