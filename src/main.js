@@ -549,6 +549,8 @@ function openSearch() {
     status.textContent = !q ? '' : found.length ? t('searchResults', found.length) : t('searchEmpty', q);
     results.replaceChildren(...found.map((r, i) => el('li', { style: { '--i': i } }, el('a', { href: r.href, onclick: () => dialog.close() },
       el('span', { class: 'small' }, t(types[r.type])), el('strong', {}, r.title), r.detail ? el('span', { class: 'small' }, r.detail) : null))));
+    // PB-16: nothing found, so the student can tell us what is missing (form from PB-13).
+    if (q && !found.length) results.replaceChildren(el('li', {}, external(reportUrl({ query: q, lang: tr.lang }), t('reportMissing'))));
   }
   dialog.setAttribute('aria-label', t('searchTitle'));
   dialog.replaceChildren(
