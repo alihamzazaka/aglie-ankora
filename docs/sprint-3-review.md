@@ -47,11 +47,17 @@ becomes fully true when the guides are recorded as checked against their sources
 
 ## Stakeholder feedback
 
-From the [feedback sheet](evidence/sprint-2/stakeholder-feedback.xlsx) (Sprint 2 feedback, #22) and the usability test (#25). To be filled in from the sheet:
+From the [feedback sheet](evidence/sprint-2/stakeholder-feedback.xlsx) (#22). 14 people, all non-EU, tried the **Sprint 2** version
+in December 2026: ease of use 4.8 out of 5, usefulness 4.4 out of 5. Ten named nothing to improve. The other four:
 
-| # | Who (role, no name) | Feedback | Decision (accept, postpone, reject) and reason |
+| # | Who (role, no name) | Feedback | Proposed decision and reason (Mohammad to confirm) |
 | --- | --- | --- | --- |
-| | | | |
+| 5 | Friend | Personal online help or a question form | Postpone: needs people to answer. "Report a problem" (PB-13) covers mistakes in the guides only |
+| 7 | Friend | Could not find the mobile app | Accept: the app can be installed from the browser, but nothing in it says so; add a hint |
+| 11 | Friend | Could not find it on the university page | Postpone: needs the agreement of unibz |
+| 14 | Friend | Entertainment places or events at the university | Reject: outside the Product Goal |
+
+No feedback on the Sprint 3 version is recorded yet. The usability test (#25) is still open.
 
 ## Product Backlog changes
 
