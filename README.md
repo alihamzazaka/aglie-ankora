@@ -86,6 +86,14 @@ No database, PHP or Node.js is needed on the server. Use HTTPS: offline mode onl
 - Each pull request names the backlog item it implements (for example `PB-04`).
 - A guide's `lastVerified` date is set only after the second team member has checked it against its official sources.
 
+## Guide problem reports (PB-13)
+
+Every guide links to a [GitHub issue form](.github/ISSUE_TEMPLATE/guide-problem.yml) that is already filled in with the
+guide and the language. All reports are in
+[one list](https://github.com/alihamzazaka/aglie-ankora/issues?q=label%3A%22guide+problem%22). The second team member checks the
+report against the official sources, fixes the guide through a pull request, and closes the issue: that marks it resolved.
+Reporting needs a free GitHub account.
+
 ## Updating a guide
 
 Edit the step in `content/steps.js`, in all three languages: `L(italian, german, english)`. Keep every section filled in, link at least one official `https` source,

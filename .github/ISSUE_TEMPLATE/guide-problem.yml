@@ -1,0 +1,31 @@
+name: Guide problem or missing information
+description: Something in an Ankora guide is wrong, out of date or missing (PB-13).
+title: "Guide problem: "
+labels: ["guide problem"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Please do not write personal data (passport number, address, health details).
+        The team checks each report against the official sources and closes it when the guide is fixed.
+  - type: input
+    id: guide
+    attributes:
+      label: Guide
+      description: Filled in for you when you came from a guide.
+    validations:
+      required: true
+  - type: input
+    id: language
+    attributes:
+      label: Language you were using (it, de, en)
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong or missing?
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source that shows the correct information (link), if you have one
