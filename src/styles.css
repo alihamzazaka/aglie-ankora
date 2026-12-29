@@ -457,3 +457,16 @@ body[data-page="home"] .foot { margin-top: -40px; }
   .bar, .foot, .folder-bar, .scene { display: none !important; }
   body { padding: 0; }
 }
+
+/* PB-17: office pin, loaded only when asked for */
+.place-map { display: block; width: 100%; height: 220px; margin-top: .5rem; border: 0; border-radius: 12px; }
+.places-guide { margin-top: 1rem; padding: 0; }
+.places-guide h3 { font-size: 1.05rem; margin: 0 0 .25rem; }
+.places-guide { list-style: none; }
+.places-guide li { grid-template-columns: minmax(0, 1fr); padding: 14px 0; }
+.places-guide .hours { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.place-links .place-map { flex-basis: 100%; }
+/* PB-17: the whole week, for planning a visit */
+.week { grid-column: 1 / -1; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 16px; margin: 0; padding: 0; list-style: none; font-size: .92rem; color: var(--ink-soft); }
+.places .week li { display: contents; }
+.week li > span:first-child { font-weight: 650; color: var(--ink); }
