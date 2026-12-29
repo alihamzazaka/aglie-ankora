@@ -3,7 +3,7 @@
 Team: Ali Hamza (Scrum Master, facilitator), Mohammad Hussien (Product Owner) and AbuBakar (joined after Sprint 2;
 took part as an observer and takes on actions for Sprint 3).
 
-**Main finding.** We build fast but finish late: 23 planned points and 8 unplanned points were built, but only 15 are Done,
+**Main finding.** We build fast but finish late: 23 planned points and 8 unplanned points were built, but none are Done yet,
 because review, guide checks and feedback all happened after the work instead of during it.
 
 ## Sprint 1 actions
@@ -38,8 +38,8 @@ because review, guide checks and feedback all happened after the work instead of
 | Forecast | 20 (PB-06, 07, 08, 10, 18, 19) |
 | Added during the Sprint | 3 (PB-16) |
 | Built without planning | 8 (PB-20, 21, 22) |
-| Done | 15 (PB-06, 07, 10, 18, 19) |
-| Not Done | 8 (PB-08: phone guide and guide checks; PB-16: missing link) |
+| Done | 0 (PR #30 was not approved by 29 December) |
+| Not Done | 23: 15 built and waiting for approval (PB-06, 07, 10, 18, 19); 8 incomplete (PB-08: phone guide and guide checks; PB-16: missing link) |
 
 Realistic for building, not for finishing. We planned development capacity but not review, checking and testing time.
 For Sprint 3 we keep the forecast at 18 points and count review time in it.

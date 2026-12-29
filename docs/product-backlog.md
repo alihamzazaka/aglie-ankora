@@ -8,7 +8,7 @@ Task board: [GitHub Projects](https://github.com/users/alihamzazaka/projects/1/v
 personalised checklist for the six core arrival procedures, with deadlines, guides and reminders, without searching other websites.
 
 Priority uses MoSCoW. Size uses story points (1, 2, 3, 5, 8) agreed with Planning Poker, with PB-06 as the 2-point reference.
-No story is above 5 points. Velocity so far: Sprint 1, 0 points Done (17 implemented, review missing); Sprint 2, 15 of 20 forecast points Done once Mohammad's review is recorded on PR #30.
+No story is above 5 points. Velocity so far: Sprint 1, 0 points Done (17 implemented, review missing); Sprint 2, 0 of 20 forecast points Done (15 are built and wait for Mohammad's approval on PR #30).
 
 | ID | Story | Priority | Pts | Status | Sprint | Issue |
 | --- | --- | --- | --- | --- | --- | --- |
