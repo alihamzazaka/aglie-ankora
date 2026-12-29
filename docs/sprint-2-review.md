@@ -37,13 +37,24 @@ Remaining for Sprint 3: the phone guide, recorded guide checks, report-a-problem
 
 ## Stakeholder feedback
 
-Collected after the Sprint by Ali and AbuBakar ([#22](https://github.com/alihamzazaka/aglie-ankora/issues/22)) from
-classmates, friends and friends of friends who are or were international students. Each answer is one row in
+Collected after the Sprint, in December 2026, by AbuBakar (12 answers) and Ali (2)
+([#22](https://github.com/alihamzazaka/aglie-ankora/issues/22)). Each answer is one row in
 [stakeholder-feedback.xlsx](evidence/sprint-2/stakeholder-feedback.xlsx).
 
-| # | Who (role, no name) | Feedback | Backlog change |
+**14 people:** 9 friends, 4 international students and 1 classmate, all non-EU.
+**Ease of use:** 4.8 out of 5. **Usefulness:** 4.4 out of 5.
+Ten of the 14 named nothing confusing, wrong or missing. The other four:
+
+| # | Who (role, no name) | Feedback | Proposed decision (Mohammad to confirm) |
 | --- | --- | --- | --- |
-| | *Filled from the sheet* | | |
+| 5 | Friend | "individual online help or form where students can ask if they have any query" | Postpone: personal help needs people to answer |
+| 7 | Friend | "I cant find the mobile app" | Accept: the app can be installed from the browser, but nothing in it says so; add a hint |
+| 11 | Friend | "I cant find it on university page" | Postpone: needs the agreement of unibz |
+| 14 | Friend | "this app should contains entertainment places or events at university" | Reject: outside the Product Goal |
+
+**Limits:** most answers are one or two words, most people are friends of the team, and no EU student answered.
+The scores show a good first impression; they do not replace the usability test
+([#25](https://github.com/alihamzazaka/aglie-ankora/issues/25)).
 
 ## Product Backlog changes from this Review
 
@@ -51,6 +62,6 @@ classmates, friends and friends of friends who are or were international student
 - PB-20, PB-21 and PB-22 added: built in Sprint 2 without being planned.
 - PB-14 re-scoped to "delete my data"; PB-13 becomes a GitHub issue form.
 - PB-17 moved up to Should: addresses and hours are done, pins on a map are missing.
-- Changes from the feedback above: *to add from the sheet*.
+- From the feedback above: an install hint is proposed as a new item. It is added once Mohammad confirms it.
 
 See [product-backlog.md](product-backlog.md#changes-made-in-sprint-2).
