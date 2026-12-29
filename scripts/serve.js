@@ -3,7 +3,8 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 
-const root = resolve(import.meta.dirname, '..');
+// Pass a folder to serve it instead: node scripts/serve.js _site
+const root = resolve(import.meta.dirname, '..', process.argv[2] || '.');
 const port = Number(process.env.PORT) || 8080;
 const types = {
   '.html': 'text/html; charset=utf-8',
@@ -12,6 +13,8 @@ const types = {
   '.json': 'application/json; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.woff2': 'font/woff2',
+  '.webmanifest': 'application/manifest+json',
 };
 
 createServer(async (req, res) => {

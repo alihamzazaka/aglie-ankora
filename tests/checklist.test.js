@@ -6,69 +6,39 @@ import { steps } from '../content/steps.js';
 const ids = (list) => list.map((s) => s.id);
 const profile = (citizenship, programme, longStay) => ({ citizenship, programme, longStay, arrivalDate: '2027-02-20' });
 
-// PB-04 acceptance criteria, for every profile combination (2 x 2 x 2 = 8).
+// PB-04: the full journey for every profile combination (2 x 2 x 2 = 8).
 const expected = {
-  'non-eu|true': ['codice-fiscale', 'permesso-di-soggiorno'],
-  'non-eu|false': ['codice-fiscale', 'declaration-of-presence'],
-  'eu|true': ['codice-fiscale'],
-  'eu|false': ['codice-fiscale'],
+  'eu|degree|true': ['codice-fiscale', 'housing', 'health-eu', 'enrolment', 'residence-eu', 'transport', 'bank'],
+  'eu|degree|false': ['codice-fiscale', 'housing', 'health-eu', 'enrolment', 'transport'],
+  'eu|exchange|true': ['codice-fiscale', 'health-eu', 'residence-eu', 'transport', 'bank'],
+  'eu|exchange|false': ['codice-fiscale', 'health-eu', 'transport'],
+  'non-eu|degree|true': ['codice-fiscale', 'housing', 'health-non-eu', 'permesso-di-soggiorno', 'enrolment', 'questura', 'residence-non-eu', 'transport', 'bank'],
+  'non-eu|degree|false': ['codice-fiscale', 'housing', 'declaration-of-presence', 'enrolment', 'transport'],
+  'non-eu|exchange|true': ['codice-fiscale', 'health-non-eu', 'permesso-di-soggiorno', 'questura', 'residence-non-eu', 'transport', 'bank'],
+  'non-eu|exchange|false': ['codice-fiscale', 'declaration-of-presence', 'transport'],
 };
 
-for (const citizenship of ['eu', 'non-eu']) {
-  for (const programme of ['degree', 'exchange']) {
-    for (const longStay of [true, false]) {
-      test(`checklist for ${citizenship}, ${programme}, longStay=${longStay}`, () => {
-        const result = ids(buildChecklist(profile(citizenship, programme, longStay), steps));
-        assert.deepEqual(result, expected[`${citizenship}|${longStay}`]);
-      });
-    }
-  }
+for (const [key, list] of Object.entries(expected)) {
+  const [citizenship, programme, long] = key.split('|');
+  test(`journey for ${key}`, () => {
+    assert.deepEqual(ids(buildChecklist(profile(citizenship, programme, long === 'true'), steps)), list);
+  });
 }
 
-test('non-EU student staying over 90 days sees the permesso, not the declaration', () => {
-  const result = ids(buildChecklist(profile('non-eu', 'degree', true), steps));
-  assert.ok(result.includes('permesso-di-soggiorno'));
-  assert.ok(!result.includes('declaration-of-presence'));
-});
-
-test('EU student sees neither permesso nor declaration of presence', () => {
-  const result = ids(buildChecklist(profile('eu', 'degree', true), steps));
-  assert.ok(!result.includes('permesso-di-soggiorno'));
-  assert.ok(!result.includes('declaration-of-presence'));
-});
-
-test('codice fiscale is always the first step', () => {
-  for (const c of ['eu', 'non-eu']) {
-    for (const s of [true, false]) {
-      assert.equal(buildChecklist(profile(c, 'degree', s), steps)[0].id, 'codice-fiscale');
-    }
-  }
-});
-
-const mk = (id, extra = {}) => ({
-  id, title: id, phase: 'after-arrival', order: 1, requires: [], appliesTo: {}, ...extra,
-});
+const mk = (id, extra = {}) => ({ id, phase: 'after-arrival', order: 1, requires: [], appliesTo: {}, ...extra });
 
 test('a step always comes after the steps it requires, even with a lower order number', () => {
-  const list = [mk('b', { order: 1, requires: ['a'] }), mk('a', { order: 5 })];
-  assert.deepEqual(ids(orderSteps(list)), ['a', 'b']);
+  assert.deepEqual(ids(orderSteps([mk('b', { requires: ['a'] }), mk('a', { order: 5 })])), ['a', 'b']);
 });
-
-test('before-arrival steps come before after-arrival steps when both are ready', () => {
-  const list = [mk('late', { order: 1 }), mk('early', { order: 9, phase: 'before-arrival' })];
-  assert.deepEqual(ids(orderSteps(list)), ['early', 'late']);
+test('earlier phases come first', () => {
+  assert.deepEqual(ids(orderSteps([mk('late'), mk('early', { order: 9, phase: 'before-arrival' })])), ['early', 'late']);
 });
-
 test('a requirement that does not apply to the profile does not block a step', () => {
-  const list = [mk('x', { requires: ['not-in-list'] })];
-  assert.deepEqual(ids(orderSteps(list)), ['x']);
+  assert.deepEqual(ids(orderSteps([mk('x', { requires: ['not-in-list'] })])), ['x']);
 });
-
 test('circular requirements are reported instead of looping forever', () => {
-  const list = [mk('a', { requires: ['b'] }), mk('b', { requires: ['a'] })];
-  assert.throws(() => orderSteps(list), /Circular/);
+  assert.throws(() => orderSteps([mk('a', { requires: ['b'] }), mk('b', { requires: ['a'] })]), /Circular/);
 });
-
-test('appliesTo treats a missing rule as "applies to everyone"', () => {
+test('a step without a rule applies to everyone', () => {
   assert.equal(appliesTo(mk('any'), profile('eu', 'degree', true)), true);
 });

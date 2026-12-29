@@ -24,3 +24,14 @@ A story is Done only when:
 
 Each story issue repeats this list as a checklist. A story is closed only when every item is ticked.
 Points of a story that is not Done are not counted as completed, even if most of the work is finished.
+
+## Changes after Sprint 1
+
+Agreed at the Sprint 2 Planning, because no Sprint 1 story reached Done:
+
+- Item 2 now means an **approved pull request** review on GitHub; a review in chat or in person does not count.
+- Item 4 adds: works in **Italian, German and English**, and with the keyboard only.
+- Item 5 adds: the guide no longer shows the "draft" label in the app (its `lastVerified` date is set).
+- A story built outside the Sprint Backlog is first added to the Product Backlog, then goes through the same list.
+
+From Sprint 3, item 4 also means the [manual test checklist](https://github.com/alihamzazaka/aglie-ankora/issues/26) was run.
