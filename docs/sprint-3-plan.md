@@ -5,7 +5,7 @@
 
 ## Inputs
 
-- Sprint 2: 15 of 20 points Done. PB-08 (phone guide, guide checks) and PB-16 (link from empty search) carried over.
+- Sprint 2: 0 of 20 points Done (15 built, waiting for approval on PR #30). PB-08 (phone guide, guide checks) and PB-16 (link from empty search) carried over.
 - Sprint 2 retrospective actions (all applied here): one pull request per story; nothing built without an issue; a daily 15-minute sync; usability test mid-Sprint; guide checks recorded the same week; manual test checklist before the Review; review time inside the forecast.
 - A third team member, AbuBakar, joined at the end of Sprint 2.
 
