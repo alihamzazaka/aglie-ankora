@@ -42,6 +42,11 @@ const shot = async (name, full = false) => {
   if (full) await size(360, 780);
   writeFileSync(join(outDir, `${name}.png`), Buffer.from(result.data, 'base64'));
 };
+// Waits until a condition holds instead of a fixed pause, so a slow load does not fail a check.
+const waitFor = async (expression, timeout = 8000) => {
+  for (const end = Date.now() + timeout; Date.now() < end; await sleep(150)) if (await run(`!!(${expression})`)) return true;
+  return false;
+};
 const results = [];
 const check = (name, ok) => results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}`);
 // Compared with the screen, not innerWidth: a phone zooms out when the page is too wide, so innerWidth grows with it.
@@ -153,7 +158,7 @@ await run(`{ const q = document.querySelector('#query'); q.value = 'wohn'; q.dis
 check('search finds guides in German', await run(`document.querySelectorAll('#search li').length >= 2`));
 await shot('10-search');
 await run(`document.querySelector('#search').close()`);
-await send('Page.reload'); await sleep(1200);
+await send('Page.reload'); await waitFor(`document.querySelector('#tick-codice-fiscale')`); await sleep(600);
 check('language and progress survive a reload', await run(`document.documentElement.lang === 'de' && document.querySelectorAll('.card.is-done').length >= 2`));
 
 await run(`document.querySelectorAll('.tick[aria-pressed=false]').length`);
@@ -161,6 +166,17 @@ for (const step of ['permesso-di-soggiorno', 'enrolment', 'questura', 'residence
 await sleep(1900);
 check('finishing every required stop reaches the top', await run(`document.querySelector('.trip-hero.is-complete') !== null`));
 await click('#lang-it'); await sleep(300); await shot('11-complete');
+
+// PB-14: privacy page and delete my data.
+await size(360, 780);
+await go('#/privacy');
+check('PB-14: the privacy page lists the three things Ankora keeps', await run(`document.querySelectorAll('.page ul li').length === 3`));
+check('PB-14: the privacy page offers to delete the data', await run(`document.querySelector('#delete-data-page') !== null`));
+await shot('17-privacy-phone', true);
+await run(`localStorage.removeItem('ankora.profile.v1'); localStorage.setItem('ankora.progress.v1', JSON.stringify({ done: [], docs: ['passport'], sub: {} }))`);
+await go('#/help');
+await go('#/privacy');
+check('PB-14: progress saved without a profile can be deleted', await run(`document.querySelector('#delete-data') !== null && document.querySelector('#delete-data-page') !== null`));
 
 await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
 await go('#/', 600);

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll } from '../src/store.js';
+import { loadProgress, saveProgress, toggleDone, toggleDoc, toggleSub, summary, documentList, costTotal, clearAll, STORED, hasSavedData } from '../src/store.js';
+import { saveProfile } from '../src/profile.js';
 import { toIcs, calendarDates } from '../src/calendar.js';
 import { buildIndex, search } from '../src/search.js';
 import { messages, LANGUAGES, loadLanguage, saveLanguage, translator } from '../src/i18n.js';
@@ -45,6 +46,27 @@ test('deleting data removes only Ankora keys', () => {
   const storage = memoryStorage({ 'ankora.lang': 'de', 'ankora.progress.v1': '{}', other: 'x' });
   clearAll(storage);
   assert.deepEqual([storage.length, storage.getItem('other')], [1, 'x']);
+});
+
+// PB-14: the privacy page lists exactly what the app keeps, so it cannot fall out of date.
+test('the privacy page lists every key the app stores, and deleting removes them all', () => {
+  const storage = memoryStorage();
+  saveProfile(storage, { citizenship: 'eu', programme: 'degree', longStay: true, arrivalDate: '2027-02-20' });
+  saveProgress(storage, { done: ['phone'], docs: [], sub: {} });
+  saveLanguage(storage, 'en');
+  const written = Array.from({ length: storage.length }, (_, i) => storage.key(i)).sort();
+  assert.deepEqual(STORED.map((s) => s.key).sort(), written);
+  for (const s of STORED) for (const lang of LANGUAGES) assert.ok(messages[lang][s.text], `${s.text} in ${lang}`);
+  clearAll(storage);
+  assert.equal(storage.length, 0);
+});
+
+test('progress saved without a profile can still be deleted; the language alone is not personal data', () => {
+  const storage = memoryStorage();
+  saveLanguage(storage, 'en');
+  assert.equal(hasSavedData(storage), false);
+  saveProgress(storage, { done: [], docs: ['passport'], sub: {} });
+  assert.equal(hasSavedData(storage), true);
 });
 
 test('calendar file is valid: CRLF, escaped text, folded lines', () => {
